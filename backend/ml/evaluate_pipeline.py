@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app.analyzer import Models  # noqa: E402
+from app.translation_cache import cache_for  # noqa: E402
 from app.translator import TranslatorService  # noqa: E402
 from evaluate_language import THRESHOLD, evaluate, load_labelled  # noqa: E402
 
@@ -50,6 +51,7 @@ def main() -> None:
     ap.add_argument("--models-dir", default=str(ROOT / "models"))
     ap.add_argument("--out", default=str(ROOT / "models" / "pipeline_eval.json"))
     ap.add_argument("--copy-hindi-from-language-eval", action="store_true")
+    ap.add_argument("--no-translation-cache", action="store_true", help="translate everything again")
     ap.add_argument("--scoring", choices=["combined", "max"], default=None,
                     help="final-score rule (default: max for --stage before, combined otherwise)")
     a = ap.parse_args()
@@ -92,17 +94,25 @@ def run_stage(a, stage: str, models_dir: Path, scoring_rule: str, out: Path) -> 
         df = load_labelled(path)
         translator = TranslatorService("none" if df.empty else None)  # no model load for an empty file
         translator.start(background=False)
+        cache = None if a.no_translation_cache or translator.status != "ready" else cache_for(translator.translator)
         if lang is None:  # every row in whatever script it is written in
             from app.script_detect import detect_language
             parts = []
             for code, g in df.groupby(df["text"].map(detect_language)):
-                parts.append(evaluate(models, g.reset_index(drop=True), code, translator, log=print, combine=scoring_rule))
+                parts.append(evaluate(models, g.reset_index(drop=True), code, translator, log=print,
+                                      combine=scoring_rule, cache=cache))
             res = _merge(parts, len(df))
         else:
             ck = ROOT / "models" / f"pipeline_{a.set}_{stage}.checkpoint.jsonl"
-            res = evaluate(models, df, lang, translator, log=print, checkpoint=ck, combine=scoring_rule)
+            res = evaluate(models, df, lang, translator, log=print, checkpoint=ck, combine=scoring_rule, cache=cache)
             ck.unlink(missing_ok=True)
+        if cache:
+            print("  " + cache.summary())
 
+    if a.set == "indian_ham":
+        # real messages from people's phones: keep the numbers, never the text, in a file that may be published
+        res["top_mistakes"] = []
+        res["texts_not_stored"] = True
     m = res["metrics"]
     entry = {**res, "fp_rate": fp_rate(m) if m else None, "threshold": THRESHOLD, "scoring": scoring_rule,
              "model_version": models.metrics.get("model_version"),

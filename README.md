@@ -248,6 +248,12 @@ before measuring and were not changed after seeing results.
    near-duplicates of training messages (char TF-IDF cosine ≥ 0.8; 357) and rows whose Hindi is not mainly Devanagari (18),
    leaving 1,164 messages. Caveat: that Hindi is itself a machine translation of 2012-era UK SMS, so the result measures
    Hindi → English round-trip robustness, not real Indian Hindi messages.
+   **Translation cache.** The evaluation scripts keep every translation in `backend/data/eval/translation_cache.jsonl`
+   (git-ignored; it holds hashes and the English output, never the source text) and only send texts without a cached
+   translation to the model. The key includes the translator's *fingerprint* – model name and Hugging Face revision,
+   generation settings, sentence splitting, language tags and library versions – so a changed model or setting is
+   never served stale results (`--no-translation-cache` forces a fresh run). Batch size is not part of the key.
+   For the Indian false-positive test (`--set indian_ham`) the result file stores counts only, never the message text.
 7. **Retrain.** Run `python ml\train.py`. Every CSV in `data\custom\` is included automatically, a held-out test slice of it is always kept, and
    metrics are reported per language. When Tamil rows are present, `tamil_data_found` becomes `true` and the Tamil limited mode switches off.
 

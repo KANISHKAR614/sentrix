@@ -19,6 +19,8 @@ FLORES = {"ta": "tam_Taml", "kn": "kan_Knda", "hi": "hin_Deva", "ml": "mal_Mlym"
 TARGET = "eng_Latn"
 BATCH = 8
 MAX_TOKENS = 256
+# generation settings; part of the translation fingerprint, so changing them invalidates cached translations
+GEN_KWARGS = dict(min_length=0, max_length=MAX_TOKENS, num_beams=5, num_return_sequences=1)
 _SENTENCE_END = re.compile(r"(?<=[.!?।॥])\s+|\n+")
 
 
@@ -49,6 +51,18 @@ class IndicTrans2Translator:
         self.use_cache = _install_legacy_cache_shim(self.model)
         self.processor = IndicProcessor(inference=True)
         self._lock = threading.Lock()  # one generate() at a time; torch already uses every core
+
+    @property
+    def fingerprint(self) -> dict:
+        """Everything that can change a translation. translation_cache.py keys cached results on this."""
+        import importlib.metadata as md
+
+        import transformers
+
+        return {"model": MODEL_NAME, "revision": getattr(self.model.config, "_commit_hash", None) or "unknown",
+                "flores": FLORES, "target": TARGET, "gen": GEN_KWARGS, "sentence_split": _SENTENCE_END.pattern,
+                "dtype": "float32", "transformers": transformers.__version__,
+                "indictranstoolkit": md.version("IndicTransToolkit")}
 
     def translate(self, text: str, lang: str) -> str:
         return self.translate_many([text], lang)[0]
@@ -81,7 +95,7 @@ class IndicTrans2Translator:
 
 
     def _generate(self, inputs):
-        kw = dict(min_length=0, max_length=MAX_TOKENS, num_beams=5, num_return_sequences=1)
+        kw = GEN_KWARGS
         if self.use_cache:
             try:
                 return self.model.generate(**inputs, use_cache=True, **kw)

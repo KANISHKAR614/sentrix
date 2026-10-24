@@ -31,6 +31,7 @@ from app.analyzer import Models, TranslationUnavailable, analyze  # noqa: E402
 from app.features import mask_text  # noqa: E402
 from app.main import STATE  # noqa: E402,F401  (importing app.main also reads backend/.env)
 from app.script_detect import SCRIPTS, detect_language  # noqa: E402
+from app.translation_cache import TranslationCache, cache_for, normalise  # noqa: E402
 from app.translator import CachedTranslator, TranslatorService  # noqa: E402
 from common import read_any  # noqa: E402
 from train import metrics  # noqa: E402
@@ -114,7 +115,7 @@ class Checkpoint:
 
 def evaluate(models: Models, df: pd.DataFrame, lang: str, translator: TranslatorService | None,
              batch: int = 4, chunk: int = 8, log=print, checkpoint: Path | None = None,
-             progress_every: int = 50, combine: str = "combined") -> dict:
+             progress_every: int = 50, combine: str = "combined", cache: TranslationCache | None = None) -> dict:
     """Score the rows of df written in `lang`, a few messages at a time (bounded memory), resuming from
     `checkpoint` if given. Returns metrics, counts and the most confident mistakes."""
     df = df.copy()
@@ -139,10 +140,12 @@ def evaluate(models: Models, df: pd.DataFrame, lang: str, translator: Translator
         idx = todo[start:start + chunk]
         texts = [used.at[i, "text"] for i in idx]
         svc = translator
-        if real is not None and hasattr(real, "translate_many"):  # translate this chunk together, serve from cache
-            outs = real.translate_many(texts, lang, batch=batch)
+        if real is not None and hasattr(real, "translate_many"):
+            # only texts without a cached translation reach the model; analyze() looks up the normalised text
+            norm = [normalise(t) for t in texts]
+            outs = (cache or TranslationCache(None, {"model": real.name})).translate_many(real, norm, lang, batch=batch)
             svc = TranslatorService("none")
-            svc.use(CachedTranslator(real.name, {(t, lang): o for t, o in zip(texts, outs)}))
+            svc.use(CachedTranslator(real.name, {(t, lang): o for t, o in zip(norm, outs)}))
         scored = [(i, t, analyze(models, t, translator=svc, combine=combine)["probability"]) for i, t in zip(idx, texts)]
         ck.add(scored)
         probs.update({i: p for i, _, p in scored})
@@ -152,7 +155,8 @@ def evaluate(models: Models, df: pd.DataFrame, lang: str, translator: Translator
         if len(probs) >= next_report or len(probs) == total:
             rate = (time.time() - t0) / max(done_now, 1)
             log(f"  {len(probs):>5}/{total} rows  {rate:.2f}s/row  elapsed {_hms(time.time() - t0)}  "
-                f"ETA {_hms(rate * (total - len(probs)))}  RSS {_rss_mb()} MB")
+                f"ETA {_hms(rate * (total - len(probs)))}  RSS {_rss_mb()} MB"
+                + (f"  cache {cache.hits} hit / {cache.misses} new" if cache else ""))
             next_report = (len(probs) // progress_every + 1) * progress_every
     used["prob"] = [probs[int(i)] for i in used.index]
     used["pred"] = (used["prob"] >= THRESHOLD).astype(int)
@@ -179,6 +183,8 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=0, help="torch CPU threads (0 = torch default)")
     ap.add_argument("--checkpoint", help="resume file (default: <models-dir>/language_eval_<lang>.checkpoint.jsonl)")
     ap.add_argument("--fresh", action="store_true", help="ignore an existing checkpoint")
+    ap.add_argument("--no-translation-cache", action="store_true",
+                    help="translate everything again (default: reuse data/eval/translation_cache.jsonl)")
     a = ap.parse_args()
 
     models_dir = Path(a.models_dir)
@@ -200,8 +206,12 @@ def main() -> None:
         ck_path.unlink()
     print(f"EVALUATING {a.lang} on {path.name} (threshold {THRESHOLD}, model {models.metrics['model_version']})")
     try:
+        cache = None if a.no_translation_cache or not translator or translator.status != "ready" \
+            else cache_for(translator.translator)
         res = evaluate(models, load_labelled(path), a.lang, translator, batch=a.batch, chunk=a.chunk,
-                       checkpoint=ck_path)
+                       checkpoint=ck_path, cache=cache)
+        if cache:
+            print("  " + cache.summary())
     except TranslationUnavailable as e:
         sys.exit(f"translation failed: {e}")
     m = res["metrics"]

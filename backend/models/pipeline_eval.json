@@ -413,52 +413,106 @@
     "file": "indian_ham_test.csv",
     "stages": {
       "before": {
-        "rows_in_file": 0,
-        "rows_used": 0,
+        "rows_in_file": 1,
+        "rows_used": 1,
         "rows_skipped_other_script": 0,
         "label_counts": {
-          "legit": 0,
+          "legit": 1,
           "scam": 0
         },
-        "metrics": {},
+        "metrics": {
+          "n": 1,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": null,
+          "confusion_matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
         "top_mistakes": [],
-        "fp_rate": null,
+        "texts_not_stored": true,
+        "fp_rate": 1.0,
         "threshold": 0.5,
         "scoring": "max",
         "model_version": "sentrix-2026.10.18-e5ccce",
-        "evaluated_at": "2026-10-24T15:50:51+00:00"
+        "evaluated_at": "2026-10-24T16:28:35+00:00"
       },
       "after_scoring": {
-        "rows_in_file": 0,
-        "rows_used": 0,
+        "rows_in_file": 1,
+        "rows_used": 1,
         "rows_skipped_other_script": 0,
         "label_counts": {
-          "legit": 0,
+          "legit": 1,
           "scam": 0
         },
-        "metrics": {},
+        "metrics": {
+          "n": 1,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": null,
+          "confusion_matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
         "top_mistakes": [],
-        "fp_rate": null,
+        "texts_not_stored": true,
+        "fp_rate": 0.0,
         "threshold": 0.5,
         "scoring": "combined",
         "model_version": "sentrix-2026.10.18-e5ccce",
-        "evaluated_at": "2026-10-24T15:50:51+00:00"
+        "evaluated_at": "2026-10-24T16:28:39+00:00"
       },
       "after_translate_train": {
-        "rows_in_file": 0,
-        "rows_used": 0,
+        "rows_in_file": 1,
+        "rows_used": 1,
         "rows_skipped_other_script": 0,
         "label_counts": {
-          "legit": 0,
+          "legit": 1,
           "scam": 0
         },
-        "metrics": {},
+        "metrics": {
+          "n": 1,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "balanced_accuracy": null,
+          "confusion_matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
         "top_mistakes": [],
-        "fp_rate": null,
+        "texts_not_stored": true,
+        "fp_rate": 1.0,
         "threshold": 0.5,
         "scoring": "combined",
         "model_version": "sentrix-2026.10.24-da4089",
-        "evaluated_at": "2026-10-24T15:50:52+00:00"
+        "evaluated_at": "2026-10-24T16:28:42+00:00"
       }
     }
   }
