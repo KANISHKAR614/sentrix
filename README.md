@@ -27,7 +27,7 @@ Copy-Item D:\spam.csv.xlsx, D:\data_extracted_easy_ham.csv.xlsx, D:\data_extract
 
 python ml\inspect_data.py        # dataset report + role table
 python ml\train.py               # trains, writes models\*.joblib + models\metrics.json
-python -m pytest                 # 61 tests (translation tests use a fake translator)
+python -m pytest                 # 108 tests (translation tests use a fake translator; OCR tests skip if tesseract is missing)
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -57,6 +57,36 @@ the English text model scores the translation. Links are always taken from the o
 Without a translator (`TRANSLATOR=none`, packages missing or still loading) a Kannada / Hindi / Malayalam / Telugu message
 gets a clear `503 TRANSLATION_UNAVAILABLE` (or `TRANSLATOR_LOADING`) instead of an English-model score. Tamil keeps the
 older keyword-rule mode. Romanised text ("Tanglish", Hinglish) is Latin script and is treated as English.
+
+### Optional: reading files and screenshots (OCR)
+
+`/analyze` has **File** and **Screenshot** tabs: `.txt`, `.eml` (subject + body), `.pdf` (text layer; pages without one are
+read with OCR) and PNG / JPG / WebP screenshots (drag and drop, file picker, or **Ctrl+V** to paste an image). The text that
+was read is shown in an editable box – *check and correct it before analysis* – and then goes through the normal pipeline.
+Text, e-mail and text-PDF files work without OCR; images and scanned PDFs need Tesseract:
+
+```bash
+sudo apt install tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd tesseract-ocr-hin tesseract-ocr-kan \
+                 tesseract-ocr-mal tesseract-ocr-tam tesseract-ocr-tel     # WSL / Ubuntu
+```
+
+`GET /api/health` reports `ocr_available` and the installed `ocr_langs`. `POST /api/extract` takes the file as the **raw request
+body** (`X-Filename` header, `?ui_lang=` query) and returns `text, source_type, ocr_confidence, detected_language, sender,
+removed, warnings`. Limits: 5 MB, one file at a time, 10 requests/minute, at most 2 files read at once.
+
+How a screenshot is read: grayscale → invert dark mode → auto-contrast → shrink huge / enlarge small images → Tesseract
+orientation detection (rotated photos are turned upright) → the text is read with English, your interface language + English,
+and the script Tesseract detected + English, and the pack with the best character-weighted confidence wins (English unless
+another pack is clearly better). Phone UI is removed only as whole lines at the very top and bottom (status bar, time stamps,
+Reply / Forward / Delete …), the removed lines are listed, and a DLT header such as `AX-HDFCBK` in the header line pre-fills the
+Sender field (never over something you typed). Confidence below 70 shows "Text may be misread".
+
+**Privacy.** The upload is processed **in memory only**: it is read from the request body into RAM, handed to the `tesseract`
+binary through stdin / stdout (no temp files – `pytesseract` is deliberately not used because it writes every image to the temp
+folder) and discarded. Starlette's multipart parser would spool uploads over 1 MB to a temp file, which is why the file is sent as
+the raw body. The extracted text is returned raw to your browser so you can fix OCR mistakes; everything that is stored or
+exported (History, report, PDF, Obsidian, feedback) uses the masked text, exactly as for pasted messages. OCR never touches the
+translator – there is one shared translator instance in the API process.
 
 ```powershell
 # --- frontend (second terminal) ------------------------------------------
@@ -306,7 +336,8 @@ before measuring and were not changed after seeing results.
 - the metrics dashboard;
 - rate limiting, masking and an in-memory-only API;
 - the anonymize / validate / evaluate_real / Kaggle retraining pipeline;
-- 61 backend tests (API, translation, brand/sender/score, feedback, evaluation scripts).
+- file and screenshot reading (.txt, .eml, .pdf, PNG/JPG/WebP) with in-memory OCR, sender pre-fill and a review step;
+- 108 backend tests (API, translation, brand/sender/score, feedback, OCR/extraction, evaluation scripts).
 
 **Future scope:**
 - file upload (`.eml`, screenshots with OCR);
@@ -326,3 +357,10 @@ before measuring and were not changed after seeing results.
 - **The URL model has few legit examples.** It has 820 bare domains plus links from old e-mails, so ordinary long legit URLs (e.g. a GitHub
   repository page) can score as *Suspicious*. The domain-disjoint F1 (0.90) is the more realistic figure.
 - **Each rule word is matched literally.** Rules explain a score but can also fire on harmless text ("today", "free").
+- **File and screenshot reading has limits.** Not supported: `.docx`, HEIC photos, GIF/BMP/TIFF, and taking the sender from an
+  e-mail's `From` header. OCR can misread single characters inside mixed-script text (for example `r` read as `t` in a link inside
+  a Kannada line, or `X` read as a Kannada zero), so the review box is a required step, not decoration. Phone-UI clean-up and
+  sender detection target English-language Android/iOS screens and DLT headers; other interfaces are cleaned only partly (the
+  removed lines are always shown). A photo of a screen is read less reliably than a real screenshot. Scanned PDFs read at most
+  5 pages and 30 pages of text layer. The OCR language packs for Kannada, Hindi, Tamil, Malayalam and Telugu are Tesseract's
+  general models, not tuned for SMS fonts.

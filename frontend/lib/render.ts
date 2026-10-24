@@ -117,7 +117,8 @@ export function edgeText(t: T, r: AnalyzeResult, e: GraphEdge): string {
 export function apiErrorText(t: T, body: ApiErrorBody, lang: string): string {
   const k = `api_err_${body.error_code}`;
   const code = body.params?.lang;
-  if (hasKey(k)) return t(k, { language: isLang(code) ? t(`lang_name_${code}`) : (body.params?.language ?? "") });
+  // the server's own values ({max_mb}, {mp}, {max_mp}, {language}) fill the locale template
+  if (hasKey(k)) return t(k, { ...(body.params ?? {}), language: isLang(code) ? t(`lang_name_${code}`) : (body.params?.language ?? "") });
   // codes with server-side detail (e.g. VALIDATION_ERROR): use the API's own text
   return lang === "ta" ? body.message_ta : body.message_en;
 }

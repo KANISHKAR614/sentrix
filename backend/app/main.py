@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from urllib.parse import unquote
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -20,9 +21,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .analyzer import MODELS_DIR, Models, TranslationUnavailable, analyze
 from .i18n_text import ERRORS
 from .obsidian import build_zip
+from starlette.concurrency import run_in_threadpool
+
+from . import ocr
+from .extract import MAX_UPLOAD, ExtractError, extract
 from .features import mask_text
-from .schemas import (MAX_CHARS, AnalyzeRequest, AnalyzeResponse, ErrorResponse, ExportRequest, FeedbackRequest,
-                      FeedbackResponse, HealthResponse)
+from .schemas import (MAX_CHARS, AnalyzeRequest, AnalyzeResponse, ErrorResponse, ExportRequest, ExtractResponse,
+                      FeedbackRequest, FeedbackResponse, HealthResponse)
 from .script_detect import LANGUAGE_NAME
 from . import scoring
 from .translator import TranslatorService
@@ -142,6 +147,7 @@ def health():
     m = STATE["models"]
     tr = STATE["translator"]
     return HealthResponse(status="ok" if m else "degraded", models_loaded=m is not None,
+                          ocr_available=ocr.available(), ocr_langs=sorted(ocr.installed_langs() - {"osd"}),
                           translator=tr.status, translator_model=tr.name,
                           model_version=m.metrics.get("model_version") if m else None,
                           sklearn_version=sklearn.__version__,
@@ -174,6 +180,34 @@ def export_obsidian(request: Request, body: ExportRequest):
     data, filename = build_zip(body.result.model_dump(), body.language)
     return Response(content=data, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+@app.exception_handler(ExtractError)
+async def _extract_error(_: Request, exc: ExtractError):
+    return _err(exc.status, exc.code, max_mb=MAX_UPLOAD // (1024 * 1024), **exc.fmt)
+
+
+@app.post("/api/extract", response_model=ExtractResponse, tags=["analysis"],
+          openapi_extra={"requestBody": {"required": True, "content": {"application/octet-stream": {
+              "schema": {"type": "string", "format": "binary"}}}}})
+@limiter.limit("10/minute")
+async def extract_endpoint(request: Request, ui_lang: str = "en"):
+    """Read the text out of a file: .txt, .eml (subject + body), .pdf (text layer; scanned pages by OCR) or a PNG / JPG /
+    WebP screenshot (OCR). Send the file as the raw request body (`X-Filename` header = original name, `ui_lang` query =
+    interface language, used to pick OCR language packs). The file is processed in memory only – never written to disk –
+    and the text is returned raw so the user can check and correct it before it goes to /api/analyze."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_UPLOAD:
+        raise ApiError(413, "FILE_TOO_LARGE", max_mb=MAX_UPLOAD // (1024 * 1024))
+    buf = bytearray()
+    async for chunk in request.stream():   # read at most MAX_UPLOAD+ bytes, in memory
+        buf += chunk
+        if len(buf) > MAX_UPLOAD:
+            raise ApiError(413, "FILE_TOO_LARGE", max_mb=MAX_UPLOAD // (1024 * 1024))
+    if not buf:
+        raise ApiError(400, "NO_FILE")
+    name = unquote(request.headers.get("x-filename", ""))[:200]
+    return await run_in_threadpool(extract, bytes(buf), name, ui_lang if ui_lang in ocr.PACK else "en")
 
 
 @app.post("/api/feedback", response_model=FeedbackResponse, tags=["analysis"])

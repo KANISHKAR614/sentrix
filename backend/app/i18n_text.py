@@ -222,6 +222,28 @@ ERRORS = {
     "TRANSLATION_FAILED": {
         "en": "The message could not be translated, so it was not scored. Please try again.",
         "ta": "செய்தியை மொழிபெயர்க்க முடியவில்லை, எனவே மதிப்பிடப்படவில்லை. மீண்டும் முயற்சிக்கவும்."},
+    "NO_FILE": {"en": "No file was received.", "ta": "கோப்பு எதுவும் பெறப்படவில்லை."},
+    "UNSUPPORTED_FILE_TYPE": {
+        "en": "This file type is not supported. Use a .txt, .eml or .pdf file, or a PNG, JPG or WebP screenshot.",
+        "ta": "இந்த கோப்பு வகை ஆதரிக்கப்படவில்லை. .txt, .eml அல்லது .pdf கோப்பு, அல்லது PNG, JPG, WebP ஸ்கிரீன்ஷாட்டைப் பயன்படுத்தவும்."},
+    "FILE_TOO_LARGE": {"en": "The file is larger than {max_mb} MB. Crop the screenshot or use a smaller file.",
+                       "ta": "கோப்பு {max_mb} MB ஐ விட பெரியது. ஸ்கிரீன்ஷாட்டை வெட்டவும் அல்லது சிறிய கோப்பைப் பயன்படுத்தவும்."},
+    "FILE_UNREADABLE": {"en": "The file could not be read. It may be damaged.",
+                        "ta": "கோப்பைப் படிக்க முடியவில்லை. அது சேதமடைந்திருக்கலாம்."},
+    "PDF_ENCRYPTED": {"en": "This PDF is password-protected. Remove the password and try again.",
+                      "ta": "இந்த PDF கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது. கடவுச்சொல்லை நீக்கி மீண்டும் முயற்சிக்கவும்."},
+    "IMAGE_TOO_LARGE": {"en": "This image is too large to read ({mp} megapixels; the limit is {max_mp}). Crop or shrink it.",
+                        "ta": "இந்த படம் படிக்க மிகப் பெரியது ({mp} மெகாபிக்சல்; வரம்பு {max_mp}). வெட்டவும் அல்லது சிறிதாக்கவும்."},
+    "EMPTY_EXTRACTION": {
+        "en": "No text could be found in this file. Check that the screenshot is sharp and shows the message, or paste the text instead.",
+        "ta": "இந்த கோப்பில் உரை எதுவும் கிடைக்கவில்லை. ஸ்கிரீன்ஷாட் தெளிவாக செய்தியைக் காட்டுகிறதா என்று சரிபார்க்கவும், அல்லது உரையை ஒட்டவும்."},
+    "OCR_UNAVAILABLE": {
+        "en": "Reading images needs Tesseract OCR, which is not installed on this server. Text, e-mail and text-PDF files still work.",
+        "ta": "படங்களைப் படிக்க Tesseract OCR தேவை, இது இந்த சேவையகத்தில் நிறுவப்படவில்லை. உரை, மின்னஞ்சல், உரை-PDF கோப்புகள் இன்னும் செயல்படும்."},
+    "EXTRACT_BUSY": {"en": "Too many files are being read right now. Please try again in a few seconds.",
+                     "ta": "இப்போது பல கோப்புகள் படிக்கப்படுகின்றன. சில வினாடிகளில் மீண்டும் முயற்சிக்கவும்."},
+    "OCR_TIMEOUT": {"en": "Reading this file took too long. Try a smaller or sharper image.",
+                    "ta": "இந்த கோப்பைப் படிக்க அதிக நேரம் ஆனது. சிறிய அல்லது தெளிவான படத்தை முயற்சிக்கவும்."},
     "CONSENT_REQUIRED": {"en": "Please tick the consent box before sending a report.",
                          "ta": "அறிக்கையை அனுப்பும் முன் ஒப்புதல் பெட்டியைத் தேர்வு செய்யவும்."},
     "NOT_FOUND": {"en": "Not found.", "ta": "கிடைக்கவில்லை."},

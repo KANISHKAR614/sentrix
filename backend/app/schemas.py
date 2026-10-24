@@ -162,9 +162,28 @@ class FeedbackResponse(BaseModel):
     saved: bool
 
 
+class ExtractResponse(BaseModel):
+    text: str = Field(description="extracted text, RAW (the user reviews it; masking is applied where results are stored)")
+    source_type: Literal["txt", "eml", "pdf", "image"]
+    ocr_used: bool = False
+    ocr_confidence: Optional[float] = Field(None, description="0-100, mean word confidence weighted by word length")
+    low_confidence: bool = False
+    ocr_lang: Optional[str] = Field(None, description="Tesseract language pack(s) that won, e.g. kan+eng")
+    detected_language: Literal["en", "ta", "kn", "hi", "ml", "te"] = "en"
+    sender: Optional[str] = Field(None, description="DLT header or number read from a screenshot's header line")
+    sender_type: Optional[Literal["dlt", "mobile", "other"]] = None
+    removed: list[str] = Field([], description="phone-UI lines removed from a screenshot (status bar, time, buttons)")
+    pages: Optional[int] = None
+    truncated: bool = False
+    warnings: list[str] = Field([], description="LOW_CONFIDENCE, TRUNCATED, PDF_PAGE_LIMIT, ROTATION_FIXED, "
+                                                "OCR_LANG_PACK_MISSING, OCR_UNAVAILABLE")
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok", "degraded"]
     models_loaded: bool
+    ocr_available: bool = False
+    ocr_langs: list[str] = []
     translator: Literal["disabled", "loading", "ready", "failed"] = "disabled"
     translator_model: Optional[str] = None
     model_version: Optional[str] = None

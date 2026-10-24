@@ -142,6 +142,37 @@ export async function analyze(text: string, type: "auto" | "message" | "url", se
   return res.json();
 }
 
+export type ExtractWarning =
+  | "LOW_CONFIDENCE" | "TRUNCATED" | "PDF_PAGE_LIMIT" | "ROTATION_FIXED" | "OCR_LANG_PACK_MISSING" | "OCR_UNAVAILABLE";
+
+export interface ExtractResult {
+  text: string;
+  source_type: "txt" | "eml" | "pdf" | "image";
+  ocr_used: boolean;
+  ocr_confidence: number | null;
+  low_confidence: boolean;
+  ocr_lang: string | null;
+  detected_language: "en" | "ta" | "kn" | "hi" | "ml" | "te";
+  sender: string | null;
+  sender_type: "dlt" | "mobile" | "other" | null;
+  removed: string[];
+  pages: number | null;
+  truncated: boolean;
+  warnings: ExtractWarning[];
+}
+
+export const MAX_UPLOAD_MB = 5;
+
+/** Send a file to /api/extract as the raw request body (read in memory on the server, never saved). */
+export async function extractFile(file: File, uiLang: string): Promise<ExtractResult> {
+  const res = await request(`/api/extract?ui_lang=${encodeURIComponent(uiLang)}`, {
+    method: "POST",
+    body: file,
+    headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) },
+  });
+  return res.json();
+}
+
 export async function sendFeedback(r: AnalyzeResult, correction: Verdict): Promise<void> {
   await request("/api/feedback", {
     method: "POST",
@@ -261,6 +292,8 @@ export interface PipelineStage {
 export interface Health {
   status: "ok" | "degraded";
   models_loaded: boolean;
+  ocr_available?: boolean;
+  ocr_langs?: string[];
   translator?: "disabled" | "loading" | "ready" | "failed";
   translator_model?: string | null;
   model_version?: string | null;

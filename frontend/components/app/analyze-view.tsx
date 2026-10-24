@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ScanSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { InputCard } from "@/components/analyze/input-card";
+import { InputCard, type Mode } from "@/components/analyze/input-card";
 import { ReportCard } from "@/components/analyze/report-card";
 import { EvidenceList, TamilNotice, TranslationPanel, UrlBreakdown, VerdictCard } from "@/components/analyze/result-panels";
 import { ThreatGraph } from "@/components/analyze/threat-graph";
@@ -53,7 +53,7 @@ export function AnalyzeView() {
   }, []);
 
   const m = useMutation({
-    mutationFn: ({ text, mode, sender }: { text: string; mode: "message" | "url"; sender: string }) =>
+    mutationFn: ({ text, mode, sender }: { text: string; mode: Mode; sender: string }) =>
       analyze(text, mode === "url" ? "url" : "auto", sender),
     onSuccess: (r) => {
       setResult(r);
