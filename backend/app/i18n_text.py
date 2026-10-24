@@ -1,0 +1,226 @@
+"""English / Tamil templates for EVERY text the API generates.
+
+No online translation: each generated string is built from a *_en and a *_ta template here.
+Words quoted from the user's input are inserted unchanged, inside quotes.
+"""
+from __future__ import annotations
+
+VERDICTS = {
+    "scam": {"en": "Likely scam", "ta": "மோசடி எச்சரிக்கை"},
+    "suspicious": {"en": "Suspicious", "ta": "சந்தேகமானது"},
+    "safe": {"en": "Likely safe", "ta": "பாதுகாப்பானது"},
+}
+
+SUBJECT = {
+    "message": {"en": "This message", "ta": "இந்த செய்தி"},
+    "url": {"en": "This link", "ta": "இந்த இணைப்பு"},
+}
+
+# {subject} {pct} {reasons}
+EXPLANATION = {
+    "scam": {"en": "{subject_en} is likely a scam ({pct}%). Reasons: {reasons_en}.",
+             "ta": "{subject_ta} மோசடியாக இருக்க வாய்ப்பு அதிகம் ({pct}%). காரணங்கள்: {reasons_ta}."},
+    "suspicious": {"en": "{subject_en} looks suspicious ({pct}%). Reasons: {reasons_en}.",
+                   "ta": "{subject_ta} சந்தேகமானதாக உள்ளது ({pct}%). காரணங்கள்: {reasons_ta}."},
+    "safe": {"en": "{subject_en} is likely safe (scam probability {pct}%).",
+             "ta": "{subject_ta} பாதுகாப்பானதாக இருக்க வாய்ப்பு அதிகம் (மோசடி நிகழ்தகவு {pct}%)."},
+}
+NO_REASONS = {"en": "model score only", "ta": "மாதிரி மதிப்பெண் மட்டும்"}
+
+PROBABILITY_RULE = {
+    "en": "Final probability = max(message probability, highest URL probability). "
+          "≥70% = Likely scam, 40–70% = Suspicious, <40% = Likely safe.",
+    "ta": "இறுதி நிகழ்தகவு = அதிகபட்சம்(செய்தி நிகழ்தகவு, அதிகபட்ச இணைப்பு நிகழ்தகவு). "
+          "≥70% = மோசடி எச்சரிக்கை, 40–70% = சந்தேகமானது, <40% = பாதுகாப்பானது.",
+}
+
+TAMIL_LIMITED = {
+    "en": "Model is trained mainly on English data – Tamil results are less reliable. "
+          "Tamil keyword rules were given extra weight (60% rules, 40% model) for this message.",
+    "ta": "மாதிரி பெரும்பாலும் ஆங்கில தரவில் பயிற்சி பெற்றது – தமிழ் முடிவுகள் குறைவான நம்பகத்தன்மை கொண்டவை. "
+          "இந்த செய்திக்கு தமிழ் முக்கியச்சொல் விதிகளுக்கு கூடுதல் எடை (60% விதிகள், 40% மாதிரி) வழங்கப்பட்டது.",
+}
+
+DISCLAIMER = {
+    "en": "SENTRIX gives a machine-learning probability, not a guarantee. Never share OTPs, passwords or bank "
+          "details. When in doubt, contact the organisation through its official number or website. "
+          "Your text was analysed in memory and not stored.",
+    "ta": "SENTRIX ஒரு இயந்திரக் கற்றல் நிகழ்தகவை மட்டுமே தருகிறது, உத்தரவாதம் அல்ல. ஓடிபி, கடவுச்சொல் அல்லது வங்கி "
+          "விவரங்களை ஒருபோதும் பகிர வேண்டாம். சந்தேகம் இருந்தால், அதிகாரப்பூர்வ எண் அல்லது இணையதளம் மூலம் "
+          "நிறுவனத்தைத் தொடர்பு கொள்ளுங்கள். உங்கள் உரை நினைவகத்தில் மட்டுமே பகுப்பாய்வு செய்யப்பட்டது, சேமிக்கப்படவில்லை.",
+}
+
+# kind -> label, reason (short phrase for the verdict sentence), detail template ({terms} = quoted input words)
+EVIDENCE = {
+    "urgency": {
+        "label_en": "Urgency wording", "label_ta": "அவசர வார்த்தைகள்",
+        "reason_en": "urgency wording", "reason_ta": "அவசர வார்த்தைகள்",
+        "detail_en": "Pressure to act fast: {terms}", "detail_ta": "விரைவாக செயல்பட அழுத்தம்: {terms}"},
+    "credentials": {
+        "label_en": "KYC / OTP / password request", "label_ta": "KYC / ஓடிபி / கடவுச்சொல் கோரிக்கை",
+        "reason_en": "KYC request", "reason_ta": "KYC கோரிக்கை",
+        "detail_en": "Asks for personal or login details: {terms}",
+        "detail_ta": "தனிப்பட்ட அல்லது உள்நுழைவு விவரங்களைக் கேட்கிறது: {terms}"},
+    "money": {
+        "label_en": "Money or prize lure", "label_ta": "பணம் அல்லது பரிசு ஆசை",
+        "reason_en": "money lure", "reason_ta": "பண ஆசை",
+        "detail_en": "Promises money, prizes or rewards: {terms}",
+        "detail_ta": "பணம், பரிசு அல்லது வெகுமதி வாக்குறுதி: {terms}"},
+    "threat": {
+        "label_en": "Block / suspend threat", "label_ta": "முடக்கம் / இடைநீக்க அச்சுறுத்தல்",
+        "reason_en": "account-block threat", "reason_ta": "கணக்கு முடக்க அச்சுறுத்தல்",
+        "detail_en": "Threatens to block, suspend or fine you: {terms}",
+        "detail_ta": "முடக்குவதாக, நிறுத்துவதாக அல்லது அபராதம் விதிப்பதாக அச்சுறுத்துகிறது: {terms}"},
+    "delivery": {
+        "label_en": "Parcel / delivery fee", "label_ta": "பார்சல் / டெலிவரி கட்டணம்",
+        "reason_en": "delivery-fee request", "reason_ta": "டெலிவரி கட்டண கோரிக்கை",
+        "detail_en": "Mentions a parcel or a fee to release it: {terms}",
+        "detail_ta": "பார்சல் அல்லது அதை விடுவிக்க கட்டணம் குறிப்பிடுகிறது: {terms}"},
+    "job": {
+        "label_en": "Job / work-from-home offer", "label_ta": "வேலை / வீட்டிலிருந்து வேலை வாய்ப்பு",
+        "reason_en": "job offer lure", "reason_ta": "வேலை வாய்ப்பு ஆசை",
+        "detail_en": "Unsolicited job or easy-earning offer: {terms}",
+        "detail_ta": "கோரப்படாத வேலை அல்லது எளிய வருமான வாய்ப்பு: {terms}"},
+    "link": {
+        "label_en": "Link present", "label_ta": "இணைப்பு உள்ளது",
+        "reason_en": "contains a link", "reason_ta": "இணைப்பு உள்ளது",
+        "detail_en": "The message contains link(s): {terms}", "detail_ta": "செய்தியில் இணைப்பு(கள்) உள்ளன: {terms}"},
+    "phone": {
+        "label_en": "Phone number present", "label_ta": "தொலைபேசி எண் உள்ளது",
+        "reason_en": "phone number", "reason_ta": "தொலைபேசி எண்",
+        "detail_en": "The message asks you to call or text a number (masked): {terms}",
+        "detail_ta": "ஒரு எண்ணை அழைக்க அல்லது செய்தி அனுப்ப கேட்கிறது (மறைக்கப்பட்டது): {terms}"},
+    "model_terms": {
+        "label_en": "Words the model links to scams", "label_ta": "மோசடியுடன் மாதிரி தொடர்புபடுத்தும் சொற்கள்",
+        "reason_en": "scam-like wording", "reason_ta": "மோசடி போன்ற சொற்கள்",
+        "detail_en": "Top contributing terms (TF-IDF × model weight): {terms}",
+        "detail_ta": "அதிக பங்களிக்கும் சொற்கள் (TF-IDF × மாதிரி எடை): {terms}"},
+    "url_ip": {
+        "label_en": "Raw IP address as host", "label_ta": "முகவரியாக நேரடி IP எண்",
+        "reason_en": "IP-address link", "reason_ta": "IP முகவரி இணைப்பு",
+        "detail_en": "The link points to a bare IP address instead of a domain name: {terms}",
+        "detail_ta": "இணைப்பு டொமைன் பெயருக்கு பதிலாக நேரடி IP முகவரியை சுட்டுகிறது: {terms}"},
+    "url_shortener": {
+        "label_en": "Uses a link shortener", "label_ta": "இணைப்பு சுருக்கியைப் பயன்படுத்துகிறது",
+        "reason_en": "shortened link", "reason_ta": "சுருக்கப்பட்ட இணைப்பு",
+        "detail_en": "The real destination is hidden behind a shortener: {terms}",
+        "detail_ta": "உண்மையான இலக்கு சுருக்கிக்குப் பின்னால் மறைக்கப்பட்டுள்ளது: {terms}"},
+    "url_no_https": {
+        "label_en": "No HTTPS", "label_ta": "HTTPS இல்லை",
+        "reason_en": "no HTTPS", "reason_ta": "HTTPS இல்லை",
+        "detail_en": "The link does not use a secure (https) connection: {terms}",
+        "detail_ta": "இணைப்பு பாதுகாப்பான (https) இணைப்பைப் பயன்படுத்தவில்லை: {terms}"},
+    "url_suspicious_word": {
+        "label_en": "Suspicious keyword in link", "label_ta": "இணைப்பில் சந்தேகமான சொல்",
+        "reason_en": "suspicious link", "reason_ta": "சந்தேகமான இணைப்பு",
+        "detail_en": "Suspicious keyword: {terms}", "detail_ta": "சந்தேகமான சொல்: {terms}"},
+    "url_suspicious_tld": {
+        "label_en": "Risky domain ending", "label_ta": "ஆபத்தான டொமைன் முடிவு",
+        "reason_en": "risky domain ending", "reason_ta": "ஆபத்தான டொமைன் முடிவு",
+        "detail_en": "The domain ends in a TLD often used for abuse: {terms}",
+        "detail_ta": "டொமைன் அடிக்கடி தவறாகப் பயன்படுத்தப்படும் முடிவைக் கொண்டுள்ளது: {terms}"},
+    "url_long": {
+        "label_en": "Very long link", "label_ta": "மிக நீண்ட இணைப்பு",
+        "reason_en": "very long link", "reason_ta": "மிக நீண்ட இணைப்பு",
+        "detail_en": "The link is unusually long ({terms} characters)",
+        "detail_ta": "இணைப்பு வழக்கத்திற்கு மாறாக நீளமானது ({terms} எழுத்துகள்)"},
+    "url_many_subdomains": {
+        "label_en": "Many subdomains", "label_ta": "பல துணை டொமைன்கள்",
+        "reason_en": "many subdomains", "reason_ta": "பல துணை டொமைன்கள்",
+        "detail_en": "The host has {terms} subdomain levels, a common disguise",
+        "detail_ta": "முகவரியில் {terms} துணை டொமைன் நிலைகள் உள்ளன, இது பொதுவான மாறுவேடம்"},
+    "url_hyphens": {
+        "label_en": "Hyphenated look-alike domain", "label_ta": "இணைப்புக்குறி கொண்ட போலி டொமைன்",
+        "reason_en": "look-alike domain", "reason_ta": "போலி டொமைன்",
+        "detail_en": "The address has {terms} hyphens, typical of fake brand domains",
+        "detail_ta": "முகவரியில் {terms} இணைப்புக்குறிகள் உள்ளன, போலி பிராண்ட் டொமைன்களுக்கு வழக்கமானது"},
+    "url_many_special": {
+        "label_en": "Many special characters", "label_ta": "பல சிறப்பு எழுத்துகள்",
+        "reason_en": "obfuscated link", "reason_ta": "மறைக்கப்பட்ட இணைப்பு",
+        "detail_en": "The link has {terms} special characters (@ ? = % & ~)",
+        "detail_ta": "இணைப்பில் {terms} சிறப்பு எழுத்துகள் (@ ? = % & ~) உள்ளன"},
+    "url_model": {
+        "label_en": "Suspicious link", "label_ta": "சந்தேகமான இணைப்பு",
+        "reason_en": "suspicious link", "reason_ta": "சந்தேகமான இணைப்பு",
+        "detail_en": "URL model probability {terms}% for {url}",
+        "detail_ta": "{url} க்கான இணைப்பு மாதிரி நிகழ்தகவு {terms}%"},
+}
+# order in which reasons appear in the verdict sentence
+REASON_PRIORITY = ["urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
+                   "url_shortener", "url_suspicious_word", "url_suspicious_tld", "phone", "model_terms"]
+
+GRAPH = {
+    "message": {"en": "Message", "ta": "செய்தி"},
+    "report": {"en": "Report", "ta": "அறிக்கை"},
+    "assessment": {"en": "Assessment: {verdict_en} · {pct}%", "ta": "மதிப்பீடு: {verdict_ta} · {pct}%"},
+    "edges": {
+        "contains": {"en": "contains", "ta": "கொண்டுள்ளது"},
+        "hosted_on": {"en": "hosted on", "ta": "இயங்கும் டொமைன்"},
+        "evidence": {"en": "evidence", "ta": "சான்று"},
+        "scored_by": {"en": "scored by", "ta": "மதிப்பிடப்பட்டது"},
+        "summarised_in": {"en": "summarised in", "ta": "சுருக்கப்பட்டது"},
+    },
+}
+
+REPORT = {
+    "en": "{explanation} Message model: {msg_pct}. Links analysed: {n_urls}. Evidence items: {n_ev}. {rule}",
+    "ta": "{explanation} செய்தி மாதிரி: {msg_pct}. பகுப்பாய்வு செய்த இணைப்புகள்: {n_urls}. சான்றுகள்: {n_ev}. {rule}",
+    "not_applicable": {"en": "not used (link only)", "ta": "பயன்படுத்தப்படவில்லை (இணைப்பு மட்டும்)"},
+}
+
+ERRORS = {
+    "EMPTY_INPUT": {"en": "Please paste a message or a URL to analyse.",
+                    "ta": "பகுப்பாய்வு செய்ய ஒரு செய்தி அல்லது இணைப்பை ஒட்டவும்."},
+    "INPUT_TOO_LONG": {"en": "Input is longer than 5000 characters.",
+                       "ta": "உள்ளீடு 5000 எழுத்துகளை விட நீளமானது."},
+    "INVALID_URL": {"en": "This does not look like a single URL. Use the Message tab for text.",
+                    "ta": "இது ஒரு தனி இணைப்பாகத் தெரியவில்லை. உரைக்கு செய்தி தாவலைப் பயன்படுத்தவும்."},
+    "VALIDATION_ERROR": {"en": "The request is not valid: {detail}",
+                         "ta": "கோரிக்கை சரியானதல்ல: {detail}"},
+    "RATE_LIMITED": {"en": "Too many requests – limit is 30 per minute. Please wait a moment.",
+                     "ta": "அதிகமான கோரிக்கைகள் – நிமிடத்திற்கு 30 மட்டுமே. சிறிது நேரம் காத்திருக்கவும்."},
+    "MODELS_MISSING": {"en": "Models are not trained yet. Run: python ml/train.py",
+                       "ta": "மாதிரிகள் இன்னும் பயிற்சி பெறவில்லை. இயக்கவும்: python ml/train.py"},
+    "TRANSLATION_UNAVAILABLE": {
+        "en": "This message is in {language}. SENTRIX analyses it by translating it to English first, but the "
+              "translator is not available on this server, so it was not scored.",
+        "ta": "இந்த செய்தி {language} மொழியில் உள்ளது. SENTRIX அதை முதலில் ஆங்கிலத்தில் மொழிபெயர்த்து பகுப்பாய்வு "
+              "செய்கிறது, ஆனால் இந்த சேவையகத்தில் மொழிபெயர்ப்பி இல்லை, எனவே மதிப்பிடப்படவில்லை."},
+    "TRANSLATOR_LOADING": {
+        "en": "The translator is still loading. Please try again in a few seconds.",
+        "ta": "மொழிபெயர்ப்பி இன்னும் ஏற்றப்படுகிறது. சில வினாடிகளில் மீண்டும் முயற்சிக்கவும்."},
+    "TRANSLATION_FAILED": {
+        "en": "The message could not be translated, so it was not scored. Please try again.",
+        "ta": "செய்தியை மொழிபெயர்க்க முடியவில்லை, எனவே மதிப்பிடப்படவில்லை. மீண்டும் முயற்சிக்கவும்."},
+    "NOT_FOUND": {"en": "Not found.", "ta": "கிடைக்கவில்லை."},
+    "INTERNAL": {"en": "Something went wrong on the server.", "ta": "சேவையகத்தில் ஏதோ தவறு நடந்தது."},
+}
+
+OBSIDIAN = {
+    "en": {"masked_text": "Masked text", "links": "Links", "evidence": "Evidence", "verdict": "Verdict",
+           "probability": "Probability", "domain_note": "Domain seen in SENTRIX analyses.",
+           "evidence_note": "Evidence type detected by SENTRIX.", "summary": "Summary", "features": "Features",
+           "disclaimer": "Disclaimer", "rule": "Scoring rule"},
+    "ta": {"masked_text": "மறைக்கப்பட்ட உரை", "links": "இணைப்புகள்", "evidence": "சான்றுகள்", "verdict": "தீர்ப்பு",
+           "probability": "நிகழ்தகவு", "domain_note": "SENTRIX பகுப்பாய்வுகளில் கண்ட டொமைன்.",
+           "evidence_note": "SENTRIX கண்டறிந்த சான்று வகை.", "summary": "சுருக்கம்", "features": "அம்சங்கள்",
+           "disclaimer": "பொறுப்புத் துறப்பு", "rule": "மதிப்பீட்டு விதி"},
+}
+
+
+def quote(terms: list[str]) -> str:
+    return ", ".join(f'"{t}"' for t in terms)
+
+
+def evidence_text(kind: str, terms, url: str = "") -> dict[str, str]:
+    t = EVIDENCE[kind]
+    filled = quote(terms) if isinstance(terms, list) else str(terms)
+    return {
+        "label_en": t["label_en"], "label_ta": t["label_ta"],
+        "detail_en": t["detail_en"].format(terms=filled, url=url),
+        "detail_ta": t["detail_ta"].format(terms=filled, url=url),
+    }
+
+
+def reason(kind: str, lang: str) -> str:
+    return EVIDENCE[kind][f"reason_{lang}"]

@@ -1,0 +1,50 @@
+# ---- secrets -------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- data (Kaggle copies, eval sets, collected messages, feedback stay local)
+backend/data/
+data/
+*feedback*.jsonl
+backend/feedback/
+
+# ---- models: large binaries stay local; metrics.json and language_eval.json are kept
+backend/models/*.joblib
+backend/models/*.pkl
+backend/models/*.safetensors
+backend/models/*.bin
+backend/models/real_eval.json
+backend/models/*.checkpoint.jsonl
+backend/models/*.stale.jsonl
+*.json.tmp
+
+# ---- Hugging Face / model caches (normally in ~/.cache, ignored here in case HF_HOME points inside)
+.cache/
+hf_cache/
+huggingface/
+
+# ---- logs, pids, checkpoints
+*.log
+*.pid
+logs/
+
+# ---- python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- node / next
+node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# ---- editors / OS
+.DS_Store
+.vscode/
+.idea/

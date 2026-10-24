@@ -1,0 +1,13 @@
+# Exact pins (tested with Python 3.12 - 3.14). Models must be loaded with the same scikit-learn version.
+fastapi==0.143.5
+uvicorn[standard]==0.54.0
+pydantic==2.14.1
+scikit-learn==1.9.1
+scipy==1.18.1
+pandas==3.0.6
+numpy==2.5.4
+joblib==1.6.0
+openpyxl==3.1.5
+slowapi==0.1.10
+pytest==9.1.1
+httpx==0.28.1

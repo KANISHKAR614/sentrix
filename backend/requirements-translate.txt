@@ -1,0 +1,16 @@
+# Optional: Indic -> English translation (TRANSLATOR=indictrans2). Tested on Python 3.14 / Linux (WSL).
+# Install into the backend venv, keeping the core pins:
+#   pip freeze > /tmp/sentrix-constraints.txt
+#   pip install -r requirements-translate.txt -c /tmp/sentrix-constraints.txt
+# IndicTransToolkit has no wheel for Python 3.14 or Windows, so pip builds it from source (needs gcc / MSVC).
+# The model (ai4bharat/indictrans2-indic-en-dist-200M, ~0.9 GB) is gated: accept its terms on Hugging Face
+# and put HF_TOKEN=<your token> in backend/.env. It downloads on first start into ~/.cache/huggingface.
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+torch==2.14.1+cpu
+# IndicTransToolkit 1.1.1 imports a transformers 4.x API that v5 removed
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface-hub==0.36.2
+sentencepiece==0.2.2
+IndicTransToolkit==1.1.1

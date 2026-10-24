@@ -1,0 +1,371 @@
+{
+  "model_version": "sentrix-2026.10.18-e5ccce",
+  "training_date": "2026-10-18T13:06:21+00:00",
+  "sklearn_version": "1.9.1",
+  "data_source": "kaggle",
+  "tamil_data_found": false,
+  "hardware": {
+    "cpu_cores": 12,
+    "ram_gb": 7.6,
+    "cap": 60000
+  },
+  "capping": [
+    "CAP phishing_features.csv.xlsx: 160,064 -> 60,000 rows (stratified; minority class(es) [0] kept whole)"
+  ],
+  "files": {
+    "spam": {
+      "file": "spam.csv.xlsx",
+      "role": "SMS text (training)",
+      "rows_raw": 5572,
+      "label_mapping": {
+        "v1=ham": 0,
+        "v1=spam": 1
+      },
+      "text_column": "v2",
+      "rows_used": 5125
+    },
+    "easy_ham": {
+      "file": "data_extracted_easy_ham.csv.xlsx",
+      "role": "legit emails (training)",
+      "rows_raw": 5675,
+      "rows_valid_email": 2333,
+      "note": "3,342 broken rows (body lines split into rows by Excel) dropped",
+      "label_mapping": {
+        "(whole file)": 0
+      },
+      "text_column": "Subject + Body (HTML stripped)",
+      "rows_used": 2197
+    },
+    "hard_ham": {
+      "file": "data_extracted_hard_ham.csv.xlsx",
+      "role": "legit emails (training)",
+      "rows_raw": 16317,
+      "rows_valid_email": 245,
+      "note": "16,072 broken rows (body lines split into rows by Excel) dropped",
+      "label_mapping": {
+        "(whole file)": 0
+      },
+      "text_column": "Subject + Body (HTML stripped)",
+      "rows_used": 228
+    },
+    "phishing": {
+      "file": "phishing.csv.xlsx",
+      "role": "phishing emails (training)",
+      "rows_raw": 2239,
+      "rows_valid_email": 2212,
+      "note": "27 broken rows (body lines split into rows by Excel) dropped",
+      "label_mapping": {
+        "(whole file)": 1
+      },
+      "text_column": "Subject + Body (HTML stripped)",
+      "rows_used": 1605
+    },
+    "multi": {
+      "file": "data-en-hi-de-fr.csv.xlsx",
+      "role": "EXCLUDED (machine-translated copy of SMS Spam Collection)",
+      "rows_raw": 5572,
+      "languages": [
+        "english",
+        "hindi",
+        "german",
+        "french"
+      ],
+      "tamil_script_found": false,
+      "overlap_with_spam_csv": {
+        "overlapping": 5043,
+        "total": 5572,
+        "ratio": 0.9051
+      },
+      "label_mapping": {
+        "labels=ham": 0,
+        "labels=spam": 1
+      },
+      "used_for_training": false
+    },
+    "features": {
+      "file": "phishing_features.csv.xlsx",
+      "role": "URL lane (raw url column + label)",
+      "rows_raw": 160064,
+      "label_mapping": {
+        "label=1": "phishing (1)",
+        "label=0": "legit (0)"
+      },
+      "class_counts": {
+        "1": 159244,
+        "0": 820
+      },
+      "columns_reproduced_by_extractor": {
+        "url_length": "url_length (ours excludes the scheme)",
+        "num_dots": "num_dots",
+        "has_https": "uses_https",
+        "has_ip": "has_ip_host",
+        "digits_count": "num_digits",
+        "special_char_count": "num_special (ours counts @?=%&~ only)",
+        "suspicious_words": "suspicious_words_count (our word list)",
+        "tld": "tld_suspicious"
+      },
+      "note": "raw URLs available -> features recomputed by app/features.py",
+      "rows_used": 60000
+    },
+    "ham_links": {
+      "file": "easy_ham + hard_ham bodies",
+      "role": "URL lane legit links (label 0)",
+      "rows_raw": 24091,
+      "rows_used": 4189,
+      "label_mapping": {
+        "link in legit e-mail": 0
+      },
+      "note": "unique URLs, max 25 per domain"
+    }
+  },
+  "label_mappings": {
+    "spam": {
+      "v1=ham": 0,
+      "v1=spam": 1
+    },
+    "easy_ham": {
+      "(whole file)": 0
+    },
+    "hard_ham": {
+      "(whole file)": 0
+    },
+    "phishing": {
+      "(whole file)": 1
+    },
+    "multi": {
+      "labels=ham": 0,
+      "labels=spam": 1
+    },
+    "features": {
+      "label=1": "phishing (1)",
+      "label=0": "legit (0)"
+    },
+    "ham_links": {
+      "link in legit e-mail": 0
+    }
+  },
+  "overlap": {
+    "overlapping": 5043,
+    "total": 5572,
+    "ratio": 0.9051
+  },
+  "dataset": {
+    "text_rows": 9155,
+    "url_rows": 64189,
+    "text_by_channel": {
+      "email_0": 2425,
+      "email_1": 1605,
+      "sms_0": 4498,
+      "sms_1": 627
+    },
+    "url_by_label": {
+      "1": 59180,
+      "0": 5009
+    },
+    "text_train": 7324,
+    "text_test": 1831,
+    "url_train": 51351,
+    "url_test": 12838
+  },
+  "text": {
+    "primary": "logistic_regression",
+    "logistic_regression": {
+      "overall": {
+        "n": 1831,
+        "accuracy": 0.9913,
+        "precision": 0.9931,
+        "recall": 0.9709,
+        "f1": 0.9819,
+        "balanced_accuracy": 0.9843,
+        "confusion_matrix": [
+          [
+            1382,
+            3
+          ],
+          [
+            13,
+            433
+          ]
+        ]
+      },
+      "sms": {
+        "n": 1025,
+        "accuracy": 0.9854,
+        "precision": 0.9741,
+        "recall": 0.904,
+        "f1": 0.9378,
+        "balanced_accuracy": 0.9503,
+        "confusion_matrix": [
+          [
+            897,
+            3
+          ],
+          [
+            12,
+            113
+          ]
+        ]
+      },
+      "email": {
+        "n": 806,
+        "accuracy": 0.9988,
+        "precision": 1.0,
+        "recall": 0.9969,
+        "f1": 0.9984,
+        "balanced_accuracy": 0.9984,
+        "confusion_matrix": [
+          [
+            485,
+            0
+          ],
+          [
+            1,
+            320
+          ]
+        ]
+      },
+      "train_seconds": 7.84,
+      "description": "TF-IDF word(1,2)+char_wb(2,5) -> LogisticRegression(balanced)"
+    },
+    "naive_bayes": {
+      "overall": {
+        "n": 1831,
+        "accuracy": 0.9656,
+        "precision": 0.9974,
+        "recall": 0.861,
+        "f1": 0.9242,
+        "balanced_accuracy": 0.9301,
+        "confusion_matrix": [
+          [
+            1384,
+            1
+          ],
+          [
+            62,
+            384
+          ]
+        ]
+      },
+      "sms": {
+        "n": 1025,
+        "accuracy": 0.9502,
+        "precision": 0.9868,
+        "recall": 0.6,
+        "f1": 0.7463,
+        "balanced_accuracy": 0.7994,
+        "confusion_matrix": [
+          [
+            899,
+            1
+          ],
+          [
+            50,
+            75
+          ]
+        ]
+      },
+      "email": {
+        "n": 806,
+        "accuracy": 0.9851,
+        "precision": 1.0,
+        "recall": 0.9626,
+        "f1": 0.981,
+        "balanced_accuracy": 0.9813,
+        "confusion_matrix": [
+          [
+            485,
+            0
+          ],
+          [
+            12,
+            309
+          ]
+        ]
+      },
+      "train_seconds": 1.06,
+      "description": "TF-IDF word(1,2) -> MultinomialNB"
+    }
+  },
+  "url": {
+    "selected": "random_forest",
+    "features": [
+      "url_length",
+      "host_length",
+      "num_dots",
+      "num_hyphens",
+      "num_digits",
+      "num_special",
+      "has_ip_host",
+      "is_shortener",
+      "num_subdomains",
+      "suspicious_words_count",
+      "tld_suspicious"
+    ],
+    "excluded_features": {
+      "uses_https": "confounded in training data (legit URLs are bare domains / 2002-era http); kept as rule evidence only"
+    },
+    "logistic_regression": {
+      "n": 12838,
+      "accuracy": 0.7322,
+      "precision": 0.9871,
+      "recall": 0.7189,
+      "f1": 0.8319,
+      "balanced_accuracy": 0.8041,
+      "confusion_matrix": [
+        [
+          891,
+          111
+        ],
+        [
+          3327,
+          8509
+        ]
+      ],
+      "legit_recall": 0.8892,
+      "train_seconds": 0.63
+    },
+    "random_forest": {
+      "n": 12838,
+      "accuracy": 0.9297,
+      "precision": 0.996,
+      "recall": 0.9274,
+      "f1": 0.9605,
+      "balanced_accuracy": 0.9418,
+      "confusion_matrix": [
+        [
+          958,
+          44
+        ],
+        [
+          859,
+          10977
+        ]
+      ],
+      "legit_recall": 0.9561,
+      "train_seconds": 1.56
+    },
+    "domain_disjoint_check": {
+      "n": 10919,
+      "accuracy": 0.8343,
+      "precision": 0.9866,
+      "recall": 0.8281,
+      "f1": 0.9004,
+      "balanced_accuracy": 0.8608,
+      "confusion_matrix": [
+        [
+          932,
+          111
+        ],
+        [
+          1698,
+          8178
+        ]
+      ],
+      "legit_recall": 0.8936
+    }
+  },
+  "thresholds": {
+    "scam": 0.7,
+    "suspicious": 0.4
+  }
+}

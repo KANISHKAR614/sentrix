@@ -1,0 +1,225 @@
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+
+export type Verdict = "scam" | "suspicious" | "safe";
+export type NodeType = "message" | "url" | "domain" | "evidence" | "assessment" | "report";
+
+export interface Evidence {
+  id: string;
+  kind: string;
+  label_en: string;
+  label_ta: string;
+  detail_en: string;
+  detail_ta: string;
+  source: string;
+  terms: string[];
+}
+
+export interface UrlResult {
+  id: string;
+  url: string;
+  domain: string;
+  probability: number;
+  features: Record<string, number>;
+  evidence: Evidence[];
+}
+
+export interface GraphNode {
+  id: string;
+  type: NodeType;
+  label_en: string;
+  label_ta: string;
+  detail_en: string;
+  detail_ta: string;
+  probability?: number | null;
+}
+
+export interface GraphEdge {
+  source: string;
+  target: string;
+  label_en: string;
+  label_ta: string;
+}
+
+export interface AnalyzeResult {
+  id: string;
+  created_at: string;
+  input_type: "message" | "url";
+  language: "english" | "tamil" | "mixed" | "kannada" | "hindi" | "malayalam" | "telugu";
+  verdict: Verdict;
+  verdict_en: string;
+  verdict_ta: string;
+  explanation_en: string;
+  explanation_ta: string;
+  probability: number;
+  probability_rule_en: string;
+  probability_rule_ta: string;
+  tamil_limited: boolean;
+  tamil_notice_en?: string | null;
+  tamil_notice_ta?: string | null;
+  message: {
+    probability: number | null;
+    model_probability: number | null;
+    rule_probability: number | null;
+    top_terms: { term: string; weight: number }[];
+  };
+  urls: UrlResult[];
+  evidence: Evidence[];
+  graph: { nodes: GraphNode[]; edges: GraphEdge[] };
+  report: { summary_en: string; summary_ta: string; masked_text: string };
+  data_source: string;
+  model_version: string;
+  disclaimer_en: string;
+  disclaimer_ta: string;
+  // translate-then-analyse (absent on results saved before it existed)
+  detected_language?: "en" | "ta" | "kn" | "hi" | "ml" | "te";
+  translated?: boolean;
+  original_text?: string;
+  translation?: string | null;
+  translator?: string | null;
+}
+
+export interface ApiErrorBody {
+  error_code: string;
+  message_en: string;
+  message_ta: string;
+  params?: Record<string, string>;
+}
+
+export class ApiError extends Error {
+  constructor(public body: ApiErrorBody, public status: number) {
+    super(body.message_en);
+  }
+}
+
+export class NetworkError extends Error {}
+
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+    });
+  } catch {
+    throw new NetworkError("network");
+  }
+  if (!res.ok) {
+    let body: ApiErrorBody;
+    try {
+      body = await res.json();
+    } catch {
+      body = { error_code: "INTERNAL", message_en: res.statusText, message_ta: res.statusText };
+    }
+    throw new ApiError(body, res.status);
+  }
+  return res;
+}
+
+export async function analyze(text: string, type: "auto" | "message" | "url"): Promise<AnalyzeResult> {
+  const res = await request("/api/analyze", { method: "POST", body: JSON.stringify({ text, type }) });
+  return res.json();
+}
+
+export async function exportObsidian(result: AnalyzeResult, language: "en" | "ta"): Promise<{ blob: Blob; filename: string }> {
+  const res = await request("/api/export/obsidian", { method: "POST", body: JSON.stringify({ result, language }) });
+  const cd = res.headers.get("Content-Disposition") || "";
+  const filename = /filename="([^"]+)"/.exec(cd)?.[1] || `sentrix-${result.id}.zip`;
+  return { blob: await res.blob(), filename };
+}
+
+/* ---------- metrics ---------- */
+export interface Scores {
+  n: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  balanced_accuracy?: number | null;
+  legit_recall?: number;
+  confusion_matrix: number[][];
+}
+export interface TextModelMetrics {
+  overall: Scores;
+  sms?: Scores;
+  email?: Scores;
+  custom?: Scores;
+  per_language?: Record<string, Scores>;
+  train_seconds: number;
+  description: string;
+}
+export interface FileRole {
+  file: string;
+  role: string;
+  rows_raw?: number;
+  rows_used?: number;
+  rows_valid_email?: number;
+  note?: string;
+  used_for_training?: boolean;
+}
+export interface Metrics {
+  model_version: string;
+  training_date: string;
+  sklearn_version: string;
+  data_source: string;
+  tamil_data_found: boolean;
+  files: Record<string, FileRole>;
+  overlap?: { overlapping: number; total: number; ratio: number } | null;
+  dataset: { text_rows: number; url_rows: number; text_test: number; url_test: number; text_by_channel: Record<string, number> };
+  text: { primary: string; logistic_regression: TextModelMetrics; naive_bayes: TextModelMetrics };
+  url: {
+    selected: string;
+    features: string[];
+    logistic_regression: Scores;
+    random_forest: Scores;
+    domain_disjoint_check: Scores;
+  };
+  real_eval?: {
+    file: string;
+    evaluated_at: string;
+    model_version: string;
+    threshold: number;
+    overall: Scores;
+    per_language: Record<string, Scores>;
+    top_mistakes: { text: string; label: number; probability: number; language: string }[];
+  } | null;
+  /** per-language translate-then-analyse results from ml/evaluate_language.py ({} when none) */
+  language_eval?: Record<string, LanguageEval>;
+}
+
+export interface LanguageEval {
+  lang: string;
+  file: string;
+  source: string;
+  caveat: string;
+  caveat_id?: string;
+  source_id?: string;
+  dataset_build: Record<string, unknown>;
+  evaluated_at: string;
+  model_version: string;
+  translator: string | null;
+  threshold: number;
+  rows_in_file: number;
+  rows_used: number;
+  rows_skipped_other_script: number;
+  label_counts: { legit: number; scam: number };
+  metrics: Scores;
+  english_baseline: { file: string; rows_used: number; metrics: Scores } | null;
+}
+
+export interface Health {
+  status: "ok" | "degraded";
+  models_loaded: boolean;
+  translator?: "disabled" | "loading" | "ready" | "failed";
+  translator_model?: string | null;
+  model_version?: string | null;
+}
+
+export async function getHealth(): Promise<Health> {
+  const res = await request("/api/health");
+  return res.json();
+}
+
+export async function getMetrics(): Promise<Metrics> {
+  const res = await request("/api/metrics");
+  return res.json();
+}

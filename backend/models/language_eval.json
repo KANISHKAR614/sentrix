@@ -1,0 +1,129 @@
+{
+  "hi": {
+    "lang": "hi",
+    "file": "hi_multilingual_spam.csv",
+    "source": "Kaggle 'Multilingual Spam Data' – Hindi column, rows not in training",
+    "caveat": "The dataset's Hindi is a machine translation of 2012-era UK SMS, so this measures Hindi->English round-trip robustness, not performance on real Indian Hindi messages.",
+    "caveat_id": "machine_translated_sms",
+    "dataset_build": {
+      "built_at": "2026-10-24T12:17:45+00:00",
+      "near_duplicate_threshold": 0.8,
+      "split": "train.py split, random_state=42",
+      "rows_in_file": 5572,
+      "excluded_in_training_split": 4033,
+      "excluded_near_duplicate_of_training": 357,
+      "excluded_hindi_not_devanagari": 18,
+      "rows_used": 1164,
+      "from_held_out_test_split": 960,
+      "not_in_spam_csv": 204,
+      "label_counts": {
+        "ham": 1048,
+        "spam": 116
+      }
+    },
+    "evaluated_at": "2026-10-24T14:10:06+00:00",
+    "model_version": "sentrix-2026.10.18-e5ccce",
+    "translator": "ai4bharat/indictrans2-indic-en-dist-200M",
+    "threshold": 0.5,
+    "rows_in_file": 1164,
+    "rows_used": 1164,
+    "rows_skipped_other_script": 0,
+    "label_counts": {
+      "legit": 1048,
+      "scam": 116
+    },
+    "metrics": {
+      "n": 1164,
+      "accuracy": 0.9407,
+      "precision": 0.9434,
+      "recall": 0.431,
+      "f1": 0.5917,
+      "balanced_accuracy": 0.7141,
+      "confusion_matrix": [
+        [
+          1045,
+          3
+        ],
+        [
+          66,
+          50
+        ]
+      ]
+    },
+    "top_mistakes": [
+      {
+        "text": "क्षमा करें मैं जब आप समय है बात याद किया है। मैं ••••••02 पर हूँ",
+        "label": 1,
+        "probability": 0.0383
+      },
+      {
+        "text": "यह केन के सभी सामान के साथ आता है!",
+        "label": 1,
+        "probability": 0.0892
+      },
+      {
+        "text": "लगता है कि मैं कौन हूँ? यह पहली बार है जब मैं एक वेब पृष्ठ WWWJASS.CACARS. मैं सब कुछ पढ़ रहा हूँ. मैं आपकी राय के लिए इंतजार कर रहा हूँ. मैं आपका दोस्त 1/1 होन",
+        "label": 1,
+        "probability": 0.0929
+      },
+      {
+        "text": "फ्रीएमग: अरे - मैं बेफ़ी हूँ 25 और मनुष्यों को संतुष्ट करने के लिए प्यार. घर अकेला लग रहा है. उत्तर 2 पीआईएक्स!",
+        "label": 1,
+        "probability": 0.1006
+      },
+      {
+        "text": "जुलाई 2007 में Seppapawads में फिल्म की शुरुआत में मारे गए दल का नाम दिया गया है? एक-हर दिन, B-2- तेज दिन, सी. (अ, बी, बी या सी)",
+        "label": 1,
+        "probability": 0.1176
+      },
+      {
+        "text": "♪सर!",
+        "label": 1,
+        "probability": 0.1195
+      },
+      {
+        "text": "♪सर!",
+        "label": 1,
+        "probability": 0.1195
+      },
+      {
+        "text": "♪सर!",
+        "label": 1,
+        "probability": 0.1195
+      },
+      {
+        "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
+        "label": 1,
+        "probability": 0.1426
+      },
+      {
+        "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
+        "label": 1,
+        "probability": 0.1426
+      }
+    ],
+    "english_baseline": {
+      "file": "hi_multilingual_spam_en.csv",
+      "rows_used": 1164,
+      "metrics": {
+        "n": 1164,
+        "accuracy": 0.9828,
+        "precision": 0.9706,
+        "recall": 0.8534,
+        "f1": 0.9083,
+        "balanced_accuracy": 0.9253,
+        "confusion_matrix": [
+          [
+            1045,
+            3
+          ],
+          [
+            17,
+            99
+          ]
+        ]
+      }
+    },
+    "source_id": "kaggle_multilingual_spam_hi"
+  }
+}
