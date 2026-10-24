@@ -114,7 +114,7 @@ class Checkpoint:
 
 def evaluate(models: Models, df: pd.DataFrame, lang: str, translator: TranslatorService | None,
              batch: int = 4, chunk: int = 8, log=print, checkpoint: Path | None = None,
-             progress_every: int = 50) -> dict:
+             progress_every: int = 50, combine: str = "combined") -> dict:
     """Score the rows of df written in `lang`, a few messages at a time (bounded memory), resuming from
     `checkpoint` if given. Returns metrics, counts and the most confident mistakes."""
     df = df.copy()
@@ -123,7 +123,7 @@ def evaluate(models: Models, df: pd.DataFrame, lang: str, translator: Translator
     skipped = int(len(df) - len(used))
     real = translator.translator if (lang != "en" and translator is not None and translator.status == "ready") else None
     ck = Checkpoint(checkpoint, {"lang": lang, "rows": int(len(df)), "model": models.metrics.get("model_version"),
-                                 "translator": getattr(real, "name", None)})
+                                 "translator": getattr(real, "name", None), "combine": combine})
     probs: dict[int, float] = {}
     todo = []
     for i, text in zip(used.index, used["text"]):
@@ -143,7 +143,7 @@ def evaluate(models: Models, df: pd.DataFrame, lang: str, translator: Translator
             outs = real.translate_many(texts, lang, batch=batch)
             svc = TranslatorService("none")
             svc.use(CachedTranslator(real.name, {(t, lang): o for t, o in zip(texts, outs)}))
-        scored = [(i, t, analyze(models, t, translator=svc)["probability"]) for i, t in zip(idx, texts)]
+        scored = [(i, t, analyze(models, t, translator=svc, combine=combine)["probability"]) for i, t in zip(idx, texts)]
         ck.add(scored)
         probs.update({i: p for i, _, p in scored})
         done_now += len(idx)

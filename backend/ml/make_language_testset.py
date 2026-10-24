@@ -43,6 +43,8 @@ def main() -> None:
     ap.add_argument("--data-dir", default=str(ROOT / "data" / "kaggle"))
     ap.add_argument("--custom-dir", default=str(ROOT / "data" / "custom"))
     ap.add_argument("--out-dir", default=str(ROOT / "data" / "eval"))
+    ap.add_argument("--train-out", default=str(ROOT / "data" / "translate_train" / "hi_train_input.csv"),
+                    help="Hindi rows of the TRAINING split, for translate-train (id,hindi_text,label)")
     a = ap.parse_args()
 
     # the exact training split used by train.py
@@ -85,6 +87,29 @@ def main() -> None:
 
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
+
+    # translate-train input: ONLY rows whose English original is in the training split.
+    # Guard: none of them may be a test row (by multilingual-file id, English text or Hindi text).
+    tt = multi[exact_train].copy()
+    tt["hindi_text"] = tt["text_hi"].map(lambda s: fix_mojibake(str(s)).strip())
+    tt["label"] = (tt["labels"].astype(str).str.lower() == "spam").astype(int)
+    assert not set(tt.index) & set(cand.index), "a test row would be used for training"
+    assert not set(tt["n"]) & set(cand["n"]), "a test row's English original is in the translate-train set"
+    # the dataset's own translation maps a few different English messages to the same short Hindi string
+    # ("आप कैसे हैं?"): drop those training rows so no exact test input is ever trained on
+    clash = tt["hindi_text"].isin(set(cand["hi"]))
+    counts["translate_train_dropped_same_hindi_as_test"] = int(clash.sum())
+    tt = tt[~clash]
+    assert not set(tt["hindi_text"]) & set(cand["hi"]), "a test row's Hindi text is in the translate-train set"
+    train_out = Path(a.train_out)
+    train_out.parent.mkdir(parents=True, exist_ok=True)
+    tt.rename_axis("id").reset_index()[["id", "hindi_text", "label"]].to_csv(train_out, index=False)
+    counts["translate_train_rows"] = len(tt)
+    counts["translate_train_not_devanagari"] = int((tt["hindi_text"].map(detect_language) != "hi").sum())
+
+    # the held-out English test split (same rows as metrics.json), for full-pipeline before/after measurements
+    te[["text", "label"]].to_csv(out / "en_test_split.csv", index=False)
+    counts["english_test_rows"] = len(te)
     cand[["hi", "label"]].rename(columns={"hi": "text"}).to_csv(out / "hi_multilingual_spam.csv", index=False)
     cand[["en", "label"]].rename(columns={"en": "text"}).to_csv(out / "hi_multilingual_spam_en.csv", index=False)
     info = {"source": f"Kaggle 'Multilingual Spam Data' ({files['multi'].name}), Hindi column",
@@ -97,7 +122,7 @@ def main() -> None:
     (out / "hi_multilingual_spam.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     for k, v in counts.items():
         print(f"  {k:<40} {v}")
-    print(f"saved {out / 'hi_multilingual_spam.csv'} (+ _en.csv, .json)")
+    print(f"saved {out / 'hi_multilingual_spam.csv'} (+ _en.csv, .json), {out / 'en_test_split.csv'}, {train_out}")
 
 
 if __name__ == "__main__":

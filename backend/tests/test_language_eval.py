@@ -75,3 +75,20 @@ def test_checkpoint_resume_and_stale(tmp_path):
     fake.translate = lambda text, lang: calls.append(text) or {r[0]: r[2] for r in ROWS}[text]
     evaluate(models, df, "hi", svc, log=lambda *_: None, checkpoint=ck, chunk=1)
     assert len(calls) == 2 and (tmp_path / "ck.stale.jsonl").exists()
+
+
+def test_extra_train_appends_after_split_and_never_touches_test(tmp_path):
+    from train import add_extra_train
+    tr = pd.DataFrame({"text": ["hello there", "win cash now"], "label": [0, 1], "channel": ["sms", "sms"],
+                       "language": ["english"] * 2, "source": ["spam.csv"] * 2})
+    te = pd.DataFrame({"text": ["See you at lunch"], "label": [0], "channel": ["sms"], "language": ["english"],
+                       "source": ["spam.csv"]})
+    f = tmp_path / "extra.csv"
+    pd.DataFrame({"id": [1, 2, 3], "hindi_text": ["a", "b", "c"],
+                  "english_text": ["Your account is blocked", "see you at lunch!", ""], "label": [1, 0, 0]}).to_csv(f, index=False)
+    new_tr, info = add_extra_train(tr, te, f)
+    assert len(te) == 1                                   # test split untouched
+    assert info["rows_in_file"] == 3 and info["rows_added"] == 1
+    assert info["dropped_equal_to_test_text"] == 1        # equal to a test text after normalising
+    assert len(new_tr) == 3 and list(new_tr.columns) == list(tr.columns)
+    assert new_tr.iloc[-1]["channel"] == "sms_translated" and len(info["sha256"]) == 64

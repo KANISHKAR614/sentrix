@@ -20,8 +20,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .analyzer import MODELS_DIR, Models, TranslationUnavailable, analyze
 from .i18n_text import ERRORS
 from .obsidian import build_zip
-from .schemas import MAX_CHARS, AnalyzeRequest, AnalyzeResponse, ErrorResponse, ExportRequest, HealthResponse
+from .features import mask_text
+from .schemas import (MAX_CHARS, AnalyzeRequest, AnalyzeResponse, ErrorResponse, ExportRequest, FeedbackRequest,
+                      FeedbackResponse, HealthResponse)
 from .script_detect import LANGUAGE_NAME
+from . import scoring
 from .translator import TranslatorService
 
 
@@ -39,6 +42,7 @@ def _load_env_file(path: Path) -> None:
 _load_env_file(Path(__file__).resolve().parents[1] / ".env")
 
 RATE = "30/minute"
+FEEDBACK_FILE = Path(__file__).resolve().parents[1] / "data" / "feedback" / "feedback.jsonl"  # git-ignored
 STATE: dict = {"models": None, "error": None, "translator": TranslatorService("none")}
 
 
@@ -159,7 +163,7 @@ def analyze_endpoint(request: Request, body: AnalyzeRequest):
         raise ApiError(400, "INPUT_TOO_LONG")
     if body.type == "url" and any(c.isspace() for c in text):
         raise ApiError(400, "INVALID_URL")
-    return analyze(_models(), text, body.type, translator=STATE["translator"])
+    return analyze(_models(), text, body.type, translator=STATE["translator"], sender=body.sender)
 
 
 @app.post("/api/export/obsidian", tags=["export"], response_class=Response,
@@ -170,6 +174,23 @@ def export_obsidian(request: Request, body: ExportRequest):
     data, filename = build_zip(body.result.model_dump(), body.language)
     return Response(content=data, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+@app.post("/api/feedback", response_model=FeedbackResponse, tags=["analysis"])
+@limiter.limit("10/minute")
+def feedback(request: Request, body: FeedbackRequest):
+    """"Wrong result? Report it": with the user's consent, append the MASKED text, the predicted verdict and the
+    user's correction to a local file for the team to review. Nothing is retrained automatically."""
+    if not body.consent:
+        raise ApiError(400, "CONSENT_REQUIRED")
+    FEEDBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    row = {"received_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "result_id": body.result_id,
+           "masked_text": mask_text(body.masked_text), "predicted_verdict": body.predicted_verdict,
+           "predicted_probability": body.predicted_probability, "correction": body.correction,
+           "detected_language": body.detected_language, "model_version": body.model_version}
+    with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return FeedbackResponse(saved=True)
 
 
 @app.get("/api/metrics", tags=["system"])
@@ -183,4 +204,8 @@ def metrics():
     # per-language translate-then-analyse results written by ml/evaluate_language.py ({} until one is run)
     lang = MODELS_DIR / "language_eval.json"
     out["language_eval"] = json.loads(lang.read_text(encoding="utf-8")) if lang.exists() else {}
+    # full-pipeline before/after measurements (ml/evaluate_pipeline.py) and the scoring rule they refer to
+    pipe = MODELS_DIR / "pipeline_eval.json"
+    out["pipeline_eval"] = json.loads(pipe.read_text(encoding="utf-8")) if pipe.exists() else {}
+    out["scoring"] = {"rule": "combined", "weights": scoring.WEIGHTS}
     return out

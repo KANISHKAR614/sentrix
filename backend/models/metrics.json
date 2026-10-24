@@ -1,12 +1,12 @@
 {
-  "model_version": "sentrix-2026.10.18-e5ccce",
-  "training_date": "2026-10-18T13:06:21+00:00",
+  "model_version": "sentrix-2026.10.24-da4089",
+  "training_date": "2026-10-24T15:40:57+00:00",
   "sklearn_version": "1.9.1",
   "data_source": "kaggle",
   "tamil_data_found": false,
   "hardware": {
     "cpu_cores": 12,
-    "ram_gb": 7.6,
+    "ram_gb": 8.7,
     "cap": 60000
   },
   "capping": [
@@ -162,61 +162,72 @@
       "1": 59180,
       "0": 5009
     },
-    "text_train": 7324,
+    "text_train": 11353,
     "text_test": 1831,
     "url_train": 51351,
-    "url_test": 12838
+    "url_test": 12838,
+    "extra_train": {
+      "file": "hi_train_en.csv",
+      "sha256": "373cc893c9351eadb455180b093bf8f2e49dadb9e13d5ce2968649a67af373ea",
+      "rows_in_file": 4029,
+      "rows_added": 4029,
+      "dropped_equal_to_test_text": 0,
+      "label_counts": {
+        "0": 3648,
+        "1": 381
+      }
+    }
   },
   "text": {
     "primary": "logistic_regression",
     "logistic_regression": {
       "overall": {
         "n": 1831,
-        "accuracy": 0.9913,
-        "precision": 0.9931,
-        "recall": 0.9709,
-        "f1": 0.9819,
-        "balanced_accuracy": 0.9843,
+        "accuracy": 0.9918,
+        "precision": 0.9865,
+        "recall": 0.9798,
+        "f1": 0.9831,
+        "balanced_accuracy": 0.9877,
         "confusion_matrix": [
           [
-            1382,
-            3
+            1379,
+            6
           ],
           [
-            13,
-            433
+            9,
+            437
           ]
         ]
       },
       "sms": {
         "n": 1025,
-        "accuracy": 0.9854,
-        "precision": 0.9741,
-        "recall": 0.904,
-        "f1": 0.9378,
-        "balanced_accuracy": 0.9503,
+        "accuracy": 0.9893,
+        "precision": 0.975,
+        "recall": 0.936,
+        "f1": 0.9551,
+        "balanced_accuracy": 0.9663,
         "confusion_matrix": [
           [
             897,
             3
           ],
           [
-            12,
-            113
+            8,
+            117
           ]
         ]
       },
       "email": {
         "n": 806,
-        "accuracy": 0.9988,
-        "precision": 1.0,
+        "accuracy": 0.995,
+        "precision": 0.9907,
         "recall": 0.9969,
-        "f1": 0.9984,
-        "balanced_accuracy": 0.9984,
+        "f1": 0.9938,
+        "balanced_accuracy": 0.9953,
         "confusion_matrix": [
           [
-            485,
-            0
+            482,
+            3
           ],
           [
             1,
@@ -224,21 +235,21 @@
           ]
         ]
       },
-      "train_seconds": 7.84,
+      "train_seconds": 8.19,
       "description": "TF-IDF word(1,2)+char_wb(2,5) -> LogisticRegression(balanced)"
     },
     "naive_bayes": {
       "overall": {
         "n": 1831,
-        "accuracy": 0.9656,
-        "precision": 0.9974,
+        "accuracy": 0.9661,
+        "precision": 1.0,
         "recall": 0.861,
-        "f1": 0.9242,
-        "balanced_accuracy": 0.9301,
+        "f1": 0.9253,
+        "balanced_accuracy": 0.9305,
         "confusion_matrix": [
           [
-            1384,
-            1
+            1385,
+            0
           ],
           [
             62,
@@ -248,41 +259,41 @@
       },
       "sms": {
         "n": 1025,
-        "accuracy": 0.9502,
-        "precision": 0.9868,
-        "recall": 0.6,
-        "f1": 0.7463,
-        "balanced_accuracy": 0.7994,
+        "accuracy": 0.9532,
+        "precision": 1.0,
+        "recall": 0.616,
+        "f1": 0.7624,
+        "balanced_accuracy": 0.808,
         "confusion_matrix": [
           [
-            899,
-            1
+            900,
+            0
           ],
           [
-            50,
-            75
+            48,
+            77
           ]
         ]
       },
       "email": {
         "n": 806,
-        "accuracy": 0.9851,
+        "accuracy": 0.9826,
         "precision": 1.0,
-        "recall": 0.9626,
-        "f1": 0.981,
-        "balanced_accuracy": 0.9813,
+        "recall": 0.9564,
+        "f1": 0.9777,
+        "balanced_accuracy": 0.9782,
         "confusion_matrix": [
           [
             485,
             0
           ],
           [
-            12,
-            309
+            14,
+            307
           ]
         ]
       },
-      "train_seconds": 1.06,
+      "train_seconds": 1.17,
       "description": "TF-IDF word(1,2) -> MultinomialNB"
     }
   },
@@ -322,7 +333,7 @@
         ]
       ],
       "legit_recall": 0.8892,
-      "train_seconds": 0.63
+      "train_seconds": 0.49
     },
     "random_forest": {
       "n": 12838,
@@ -342,7 +353,7 @@
         ]
       ],
       "legit_recall": 0.9561,
-      "train_seconds": 1.56
+      "train_seconds": 1.49
     },
     "domain_disjoint_check": {
       "n": 10919,

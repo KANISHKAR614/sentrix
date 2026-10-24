@@ -27,7 +27,7 @@ Copy-Item D:\spam.csv.xlsx, D:\data_extracted_easy_ham.csv.xlsx, D:\data_extract
 
 python ml\inspect_data.py        # dataset report + role table
 python ml\train.py               # trains, writes models\*.joblib + models\metrics.json
-python -m pytest                 # 30 API tests (translation tests use a fake translator)
+python -m pytest                 # 61 tests (translation tests use a fake translator)
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -111,7 +111,7 @@ The frontend reads the API URL from `NEXT_PUBLIC_API_URL` (default `http://local
 │  Message lane: TF-IDF word(1,2)+char_wb(2,5) → LogisticRegression ──▶ message_prob (+ Tamil rule blend if limited)     │
 │  URL lane (every URL found): extract_url_features → RandomForest  ──▶ url_prob per link                                │
 │  Evidence: top TF-IDF×coef terms · EN rules · 40+ TA rules · URL checks                                                │
-│  Verdict: probability = max(message_prob, max url_prob)   ≥0.7 scam · 0.4–0.7 suspicious · <0.4 safe                  │
+│  Verdict: combined score = message_prob + fixed adjustments (§5b)   ≥0.7 scam · 0.4–0.7 suspicious · <0.4 safe     │
 │  i18n_text.py templates → every text as *_en / *_ta      graph.py → nodes/edges     obsidian.py → .zip of notes        │
 └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
         ▲ joblib models + metrics.json
@@ -139,22 +139,66 @@ The frontend reads the API URL from `NEXT_PUBLIC_API_URL` (default `http://local
 
 ## 5. Real metrics (held-out 20% test split, `random_state=42`)
 
-Model version `sentrix-2026.10.18-e5ccce`, trained with scikit-learn 1.9.1, `data_source = kaggle`.
+Model version `sentrix-2026.10.24-da4089`, trained with scikit-learn 1.9.1, `data_source = kaggle`.
+Training rows: 11,353 = the original training split + 4,029 translate-train rows
+(`hi_train_en.csv`, Hindi rows of the *training* split translated to English, see §8b). The test split is the same
+1,831 English messages as before, so the numbers are comparable with the previous model
+(`sentrix-2026.10.18-e5ccce`, kept in git history and in `backend/models_backup/`). These are **model-only** numbers; the full pipeline
+(text model + link model + rules + combined score) is measured separately in §5b.
 
 | Model | Slice | Accuracy | Precision | Recall | F1 | Confusion [[TN,FP],[FN,TP]] |
 |---|---|---|---|---|---|---|
-| **A: TF-IDF word+char + LR** (primary) | overall | 0.991 | 0.993 | 0.971 | **0.982** | [[1382, 3], [13, 433]] |
-| | SMS | 0.985 | 0.974 | 0.904 | 0.938 | [[897, 3], [12, 113]] |
-| | e-mail | 0.999 | 1.000 | 0.997 | 0.998 | [[485, 0], [1, 320]] |
-| B: TF-IDF word + MultinomialNB | overall | 0.966 | 0.997 | 0.861 | 0.924 | [[1384, 1], [62, 384]] |
-| | SMS | 0.950 | 0.987 | 0.600 | 0.746 | [[899, 1], [50, 75]] |
-| | e-mail | 0.985 | 1.000 | 0.963 | 0.981 | [[485, 0], [12, 309]] |
+| **A: TF-IDF word+char + LR** (primary) | overall | 0.992 | 0.987 | 0.980 | **0.983** | [[1379, 6], [9, 437]] |
+|  | sms | 0.989 | 0.975 | 0.936 | 0.955 | [[897, 3], [8, 117]] |
+|  | e-mail | 0.995 | 0.991 | 0.997 | 0.994 | [[482, 3], [1, 320]] |
+| B: TF-IDF word + MultinomialNB | overall | 0.966 | 1.000 | 0.861 | 0.925 | [[1385, 0], [62, 384]] |
+|  | sms | 0.953 | 1.000 | 0.616 | 0.762 | [[900, 0], [48, 77]] |
+|  | e-mail | 0.983 | 1.000 | 0.956 | 0.978 | [[485, 0], [14, 307]] |
 | URL: StandardScaler + LR | URL | 0.732 | 0.987 | 0.719 | 0.832 | legit recall 0.889 |
 | **URL: RandomForest** (selected) | URL | 0.930 | 0.996 | 0.927 | **0.961** | legit recall 0.956 |
 | URL RF, domain-disjoint split (stricter) | URL | 0.834 | 0.987 | 0.828 | 0.900 | legit recall 0.894 |
 
 The near-perfect e-mail score is partly an artefact: the legit mail (SpamAssassin, 2002) and the phishing mail come from different
 sources and eras, so the model can pick up on style differences. Expect lower scores on modern e-mail.
+
+---
+
+## 5b. How the score is combined, and the Phase 3B before/after
+
+Until Phase 3B the final probability was `max(message probability, highest link probability)`, so one risky-looking link
+decided the verdict and a safe official link could never lower it. Now the score starts from the **message probability**
+(for a URL-only input: the link model's) and adds fixed, documented adjustments in percentage points, then is clipped to
+0–100 (`backend/app/scoring.py`; the result card shows the breakdown line by line):
+
+| Adjustment | Points |
+|---|---|
+| Riskiest link that is **not** on an official domain, only above 50% | up to +40 (linear from 50% to 100%) |
+| A brand is named and every link is on that brand's official domain | -25 |
+| A brand is named but a link goes elsewhere (incl. look-alikes such as `jio.com.verify-now.xyz`) | +30 |
+| Sender is an Indian DLT business header (e.g. `AX-HDFCBK`) | -10 |
+| Sender is a personal mobile number claiming to be a bank / telecom / government | +20 |
+
+Verdict thresholds are unchanged (≥70% likely scam, 40–70% suspicious, <40% likely safe); the weights were fixed
+before measuring and were not changed after seeing results.
+
+**Full-pipeline results** (text model + link model + rules + final score, threshold 0.5, `models/pipeline_eval.json`):
+
+| Test set | Stage | Precision | Recall | F1 | False positives | Missed scams |
+|---|---|---|---|---|---|---|
+| English test split (n = 1,831) | Before: `max(message, link)`, old model | 0.973 | 0.971 | 0.972 | 12 | 13 |
+|  (n = 1,831) | Combined score, old model | 0.991 | 0.971 | 0.981 | 4 | 13 |
+|  (n = 1,831) | Combined score + translate-train model | 0.984 | 0.980 | 0.982 | 7 | 9 |
+| Hindi test (via translation) (n = 1,164) | Before: `max(message, link)`, old model | 0.943 | 0.431 | 0.592 | 3 | 66 |
+|  (n = 1,164) | Combined score, old model | 0.941 | 0.414 | 0.575 | 3 | 68 |
+|  (n = 1,164) | Combined score + translate-train model | 0.975 | 0.681 | 0.802 | 2 | 37 |
+
+* The combined score removed 8 of 12 English false positives without losing recall (most were genuine e-mails whose
+  links the URL model over-scored). On Hindi it cost 2 scams whose links the dataset's machine translation had mangled.
+* Translate-train (§8b) raised Hindi recall from 0.414 to 0.681. **Caveat:** the Hindi test set and the translate-train
+  rows come from the same machine-translated Kaggle file (2012-era UK SMS), so part of this gain may not carry over to
+  real Indian Hindi messages. The English test split gained recall (13 → 9 missed) and lost a little precision (4 → 7
+  false positives).
+* The Indian false-positive test (§8c) shows "0 rows" until genuine messages are added.
 
 ---
 
@@ -209,6 +253,40 @@ sources and eras, so the model can pick up on style differences. Expect lower sc
 
 ---
 
+### 8b. Translate-train (Hindi rows of the training split, translated on a Colab GPU)
+
+1. `python ml/make_language_testset.py` writes `data/translate_train/hi_train_input.csv`: the Hindi rows of the Kaggle
+   *Multilingual Spam Data* whose English original is in the **training** split (4,033), minus 4 whose Hindi text is
+   identical to a Hindi **test** message (the dataset's own translation maps different English texts to the same short
+   Hindi string) – 4,029 rows. The script stops if any test row, test English original or test Hindi text would get in.
+2. Run `notebooks/translate_train_colab.ipynb` on a Colab GPU (HF token from Colab Secrets `HF_TOKEN`; progress saved to
+   Google Drive, resumable). It uses exactly the settings of `app/translator.py` and returns `hi_train_en.csv`.
+   On a T4, use `GPU_BATCH = 8` with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (batch 32 ran out of memory).
+3. Put the file in `backend/data/translate_train/` and retrain:
+   `python ml/train.py --extra-train data/translate_train/hi_train_en.csv`. The rows are appended **after** the
+   train/test split (rows equal to a test text are dropped), so the English test split stays identical.
+   Back up `models/` first (`models_backup/<version>/`) to keep the "before" numbers reproducible.
+
+### 8c. Brand–domain checks, Sender field, feedback and the Indian false-positive test
+
+* **Official domains** – `backend/data/official_domains.json` (local, editable; falls back to
+  `app/official_domains.default.json`). Registered domains are compared with the public suffix list (tldextract,
+  bundled offline snapshot, plus RBI's newer `bank.in` / `fin.in` zones), so `jio.com.verify-now.xyz` is
+  `verify-now.xyz`, not Jio. Every domain was checked on 2026-10-24 (HTTPS, homepage names the brand); DTDC could not be
+  verified and is listed under `not_verified`.
+* **Sender (optional)** – an Indian DLT header (`AX-HDFCBK`, `JM-JIOINF-S`) is legitimacy evidence; a personal mobile
+  number claiming to be a bank / telecom operator / government office is scam evidence; empty has no effect.
+  Sender names can be faked – this is evidence, not proof.
+* **"Wrong result? Report it"** – after the user ticks a consent box, `POST /api/feedback` appends the masked text (masked
+  again on the server), the predicted verdict and the user's correction to `backend/data/feedback/feedback.jsonl`
+  (git-ignored). Nothing is retrained automatically.
+* **Indian false-positive test** – add real, masked, genuine Indian messages to `backend/data/indian_ham_test.csv`
+  (`text,label,source,notes`, label 0; see `data/INDIAN_HAM_README.txt`; never invented rows), then run
+  `python ml/evaluate_pipeline.py --set indian_ham --all-stages`. `/metrics` shows the false-positive rate before and
+  after with the row count, and flags a file under 50 rows as too small to be reliable.
+
+---
+
 ## 9. Implemented vs future scope
 
 **Implemented:**
@@ -222,7 +300,7 @@ sources and eras, so the model can pick up on style differences. Expect lower sc
 - the metrics dashboard;
 - rate limiting, masking and an in-memory-only API;
 - the anonymize / validate / evaluate_real / Kaggle retraining pipeline;
-- 12 API tests.
+- 61 backend tests (API, translation, brand/sender/score, feedback, evaluation scripts).
 
 **Future scope:**
 - file upload (`.eml`, screenshots with OCR);

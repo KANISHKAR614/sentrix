@@ -53,7 +53,8 @@ export function AnalyzeView() {
   }, []);
 
   const m = useMutation({
-    mutationFn: ({ text, mode }: { text: string; mode: "message" | "url" }) => analyze(text, mode === "url" ? "url" : "auto"),
+    mutationFn: ({ text, mode, sender }: { text: string; mode: "message" | "url"; sender: string }) =>
+      analyze(text, mode === "url" ? "url" : "auto", sender),
     onSuccess: (r) => {
       setResult(r);
       saveToHistory(r);
@@ -70,7 +71,7 @@ export function AnalyzeView() {
         <h2 className="text-2xl font-bold tracking-tight">{t("analyze_title")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("analyze_sub")}</p>
       </div>
-      <InputCard pending={m.isPending} onSubmit={(text, mode) => m.mutate({ text, mode })} />
+      <InputCard pending={m.isPending} onSubmit={(text, mode, sender) => m.mutate({ text, mode, sender })} />
       {m.isPending ? (
         <ResultSkeleton />
       ) : result ? (

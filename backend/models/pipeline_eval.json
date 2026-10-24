@@ -1,0 +1,465 @@
+{
+  "english_test": {
+    "file": "en_test_split.csv",
+    "stages": {
+      "before": {
+        "rows_in_file": 1831,
+        "rows_used": 1831,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 1385,
+          "scam": 446
+        },
+        "metrics": {
+          "n": 1831,
+          "accuracy": 0.9863,
+          "precision": 0.973,
+          "recall": 0.9709,
+          "f1": 0.9719,
+          "balanced_accuracy": 0.9811,
+          "confusion_matrix": [
+            [
+              1373,
+              12
+            ],
+            [
+              13,
+              433
+            ]
+          ]
+        },
+        "top_mistakes": [
+          {
+            "text": "WARNING. Mail Delayed: Re: [SAtalk] [OT] Perl problem and 2.40 released --_===•••••99====mx1.yipes.com===_ Content-Type: text/plain This is a warning message on",
+            "label": 0,
+            "probability": 0.9902
+          },
+          {
+            "text": "Did you hear about the new \\Divorce Barbie\\\"? It comes with all of Ken's stuff!\"",
+            "label": 1,
+            "probability": 0.061
+          },
+          {
+            "text": "Sorry I missed your call let's talk when you have the time. I'm on •••••••••29",
+            "label": 1,
+            "probability": 0.106
+          },
+          {
+            "text": "In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)",
+            "label": 1,
+            "probability": 0.1123
+          },
+          {
+            "text": "Guess who am I?This is the first time I created a web page WWW.ASJESUS.COM read all I wrote. I'm waiting for your opinions. I want to be your friend 1/1",
+            "label": 1,
+            "probability": 0.1592
+          },
+          {
+            "text": "dubyadubyadubya.dubyaspeak.com A worthy study procrastination tool: ) A few choice phrases from ol dubya himself: \"And all our history says we believe in libert",
+            "label": 0,
+            "probability": 0.7905
+          },
+          {
+            "text": "Reminder: You have not downloaded the content you have already paid for. Goto http://doit. mymoby. tv/ to collect your content.",
+            "label": 1,
+            "probability": 0.2183
+          },
+          {
+            "text": "what is your account number?",
+            "label": 0,
+            "probability": 0.7801
+          },
+          {
+            "text": "Iowa: \"There was frost outside this morning!\" URL: http://scriptingnews.userland.com/backissues/2002/09/24#When:8:21:06AM Date: Tue, 24 Sep 2002 15:21:06 GMT Io",
+            "label": 0,
+            "probability": 0.7729
+          },
+          {
+            "text": "Your credits have been topped up for http://www.bubbletext.com Your renewal Pin is tgxxrz",
+            "label": 1,
+            "probability": 0.3489
+          }
+        ],
+        "fp_rate": 0.0087,
+        "threshold": 0.5,
+        "model_version": "sentrix-2026.10.18-e5ccce",
+        "evaluated_at": "2026-10-24T14:39:28+00:00"
+      },
+      "after_scoring": {
+        "rows_in_file": 1831,
+        "rows_used": 1831,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 1385,
+          "scam": 446
+        },
+        "metrics": {
+          "n": 1831,
+          "accuracy": 0.9907,
+          "precision": 0.9908,
+          "recall": 0.9709,
+          "f1": 0.9807,
+          "balanced_accuracy": 0.984,
+          "confusion_matrix": [
+            [
+              1381,
+              4
+            ],
+            [
+              13,
+              433
+            ]
+          ]
+        },
+        "top_mistakes": [
+          {
+            "text": "Did you hear about the new \\Divorce Barbie\\\"? It comes with all of Ken's stuff!\"",
+            "label": 1,
+            "probability": 0.061
+          },
+          {
+            "text": "Sorry I missed your call let's talk when you have the time. I'm on •••••••••29",
+            "label": 1,
+            "probability": 0.106
+          },
+          {
+            "text": "In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)",
+            "label": 1,
+            "probability": 0.1123
+          },
+          {
+            "text": "Guess who am I?This is the first time I created a web page WWW.ASJESUS.COM read all I wrote. I'm waiting for your opinions. I want to be your friend 1/1",
+            "label": 1,
+            "probability": 0.1592
+          },
+          {
+            "text": "Reminder: You have not downloaded the content you have already paid for. Goto http://doit. mymoby. tv/ to collect your content.",
+            "label": 1,
+            "probability": 0.2183
+          },
+          {
+            "text": "what is your account number?",
+            "label": 0,
+            "probability": 0.7801
+          },
+          {
+            "text": "WARNING. Mail Delayed: Re: [SAtalk] [OT] Perl problem and 2.40 released --_===•••••99====mx1.yipes.com===_ Content-Type: text/plain This is a warning message on",
+            "label": 0,
+            "probability": 0.6751
+          },
+          {
+            "text": "Your credits have been topped up for http://www.bubbletext.com Your renewal Pin is tgxxrz",
+            "label": 1,
+            "probability": 0.3489
+          },
+          {
+            "text": "Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.",
+            "label": 1,
+            "probability": 0.3554
+          },
+          {
+            "text": "Block Breaker now comes in deluxe format with new features and great graphics from T-Mobile. Buy for just å£5 by replying GET BBDELUXE and take the challenge",
+            "label": 1,
+            "probability": 0.3699
+          }
+        ],
+        "fp_rate": 0.0029,
+        "threshold": 0.5,
+        "scoring": "combined",
+        "model_version": "sentrix-2026.10.18-e5ccce",
+        "evaluated_at": "2026-10-24T14:47:30+00:00"
+      },
+      "after_translate_train": {
+        "rows_in_file": 1831,
+        "rows_used": 1831,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 1385,
+          "scam": 446
+        },
+        "metrics": {
+          "n": 1831,
+          "accuracy": 0.9913,
+          "precision": 0.9842,
+          "recall": 0.9798,
+          "f1": 0.982,
+          "balanced_accuracy": 0.9874,
+          "confusion_matrix": [
+            [
+              1378,
+              7
+            ],
+            [
+              9,
+              437
+            ]
+          ]
+        },
+        "top_mistakes": [
+          {
+            "text": "Sorry I missed your call let's talk when you have the time. I'm on •••••••••29",
+            "label": 1,
+            "probability": 0.0645
+          },
+          {
+            "text": "Did you hear about the new \\Divorce Barbie\\\"? It comes with all of Ken's stuff!\"",
+            "label": 1,
+            "probability": 0.0706
+          },
+          {
+            "text": "In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)",
+            "label": 1,
+            "probability": 0.1445
+          },
+          {
+            "text": "Reminder: You have not downloaded the content you have already paid for. Goto http://doit. mymoby. tv/ to collect your content.",
+            "label": 1,
+            "probability": 0.2487
+          },
+          {
+            "text": "Waiting for your call.",
+            "label": 0,
+            "probability": 0.7478
+          },
+          {
+            "text": "Guess who am I?This is the first time I created a web page WWW.ASJESUS.COM read all I wrote. I'm waiting for your opinions. I want to be your friend 1/1",
+            "label": 1,
+            "probability": 0.2627
+          },
+          {
+            "text": "what is your account number?",
+            "label": 0,
+            "probability": 0.7257
+          },
+          {
+            "text": "WARNING. Mail Delayed: Re: [SAtalk] [OT] Perl problem and 2.40 released --_===•••••99====mx1.yipes.com===_ Content-Type: text/plain This is a warning message on",
+            "label": 0,
+            "probability": 0.7025
+          },
+          {
+            "text": "Canon USA Reseller News : July CNET Announcement July 18, 2002 Canon USA Reseller News : July July 2002 / Volume 2 No. 5 The Canon USA Reseller News provides re",
+            "label": 0,
+            "probability": 0.6869
+          },
+          {
+            "text": "F2M - Ihre kostenlose Faxnummer - Newsletter Bitte beachten Sie die Angebote unserer Werbepart= ner. =20 Diese erm=F6glichen den kostenfreien Betrieb des Fax2Ma",
+            "label": 0,
+            "probability": 0.6151
+          }
+        ],
+        "fp_rate": 0.0051,
+        "threshold": 0.5,
+        "scoring": "combined",
+        "model_version": "sentrix-2026.10.24-da4089",
+        "evaluated_at": "2026-10-24T15:43:28+00:00"
+      }
+    }
+  },
+  "hindi_test": {
+    "file": "hi_multilingual_spam.csv",
+    "stages": {
+      "before": {
+        "rows_in_file": 1164,
+        "rows_used": 1164,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 1048,
+          "scam": 116
+        },
+        "metrics": {
+          "n": 1164,
+          "accuracy": 0.9407,
+          "precision": 0.9434,
+          "recall": 0.431,
+          "f1": 0.5917,
+          "balanced_accuracy": 0.7141,
+          "confusion_matrix": [
+            [
+              1045,
+              3
+            ],
+            [
+              66,
+              50
+            ]
+          ]
+        },
+        "note": "copied from language_eval.json (run 2026-10-24T14:10:06+00:00)",
+        "fp_rate": 0.0029,
+        "threshold": 0.5,
+        "model_version": "sentrix-2026.10.18-e5ccce",
+        "evaluated_at": "2026-10-24T14:39:30+00:00"
+      },
+      "after_scoring": {
+        "rows_in_file": 1164,
+        "rows_used": 1164,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 1048,
+          "scam": 116
+        },
+        "metrics": {
+          "n": 1164,
+          "accuracy": 0.939,
+          "precision": 0.9412,
+          "recall": 0.4138,
+          "f1": 0.5749,
+          "balanced_accuracy": 0.7055,
+          "confusion_matrix": [
+            [
+              1045,
+              3
+            ],
+            [
+              68,
+              48
+            ]
+          ]
+        },
+        "top_mistakes": [
+          {
+            "text": "क्षमा करें मैं जब आप समय है बात याद किया है। मैं ••••••02 पर हूँ",
+            "label": 1,
+            "probability": 0.0383
+          },
+          {
+            "text": "यह केन के सभी सामान के साथ आता है!",
+            "label": 1,
+            "probability": 0.0892
+          },
+          {
+            "text": "लगता है कि मैं कौन हूँ? यह पहली बार है जब मैं एक वेब पृष्ठ WWWJASS.CACARS. मैं सब कुछ पढ़ रहा हूँ. मैं आपकी राय के लिए इंतजार कर रहा हूँ. मैं आपका दोस्त 1/1 होन",
+            "label": 1,
+            "probability": 0.0929
+          },
+          {
+            "text": "फ्रीएमग: अरे - मैं बेफ़ी हूँ 25 और मनुष्यों को संतुष्ट करने के लिए प्यार. घर अकेला लग रहा है. उत्तर 2 पीआईएक्स!",
+            "label": 1,
+            "probability": 0.1006
+          },
+          {
+            "text": "जुलाई 2007 में Seppapawads में फिल्म की शुरुआत में मारे गए दल का नाम दिया गया है? एक-हर दिन, B-2- तेज दिन, सी. (अ, बी, बी या सी)",
+            "label": 1,
+            "probability": 0.1176
+          },
+          {
+            "text": "♪सर!",
+            "label": 1,
+            "probability": 0.1195
+          },
+          {
+            "text": "♪सर!",
+            "label": 1,
+            "probability": 0.1195
+          },
+          {
+            "text": "♪सर!",
+            "label": 1,
+            "probability": 0.1195
+          },
+          {
+            "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
+            "label": 1,
+            "probability": 0.1426
+          },
+          {
+            "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
+            "label": 1,
+            "probability": 0.1426
+          }
+        ],
+        "fp_rate": 0.0029,
+        "threshold": 0.5,
+        "scoring": "combined",
+        "model_version": "sentrix-2026.10.18-e5ccce",
+        "evaluated_at": "2026-10-24T15:10:23+00:00"
+      },
+      "after_translate_train": {
+        "rows_in_file": 1164,
+        "rows_used": 1164,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 1048,
+          "scam": 116
+        },
+        "metrics": {
+          "n": 1164,
+          "accuracy": 0.9665,
+          "precision": 0.9753,
+          "recall": 0.681,
+          "f1": 0.802,
+          "balanced_accuracy": 0.8396,
+          "confusion_matrix": [
+            [
+              1046,
+              2
+            ],
+            [
+              37,
+              79
+            ]
+          ]
+        },
+        "note": "copied from language_eval.json (run 2026-10-24T16:09:04+00:00)",
+        "fp_rate": 0.0019,
+        "threshold": 0.5,
+        "scoring": "combined",
+        "model_version": "sentrix-2026.10.24-da4089",
+        "evaluated_at": "2026-10-24T16:09:24+00:00"
+      }
+    }
+  },
+  "indian_ham": {
+    "file": "indian_ham_test.csv",
+    "stages": {
+      "before": {
+        "rows_in_file": 0,
+        "rows_used": 0,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 0,
+          "scam": 0
+        },
+        "metrics": {},
+        "top_mistakes": [],
+        "fp_rate": null,
+        "threshold": 0.5,
+        "scoring": "max",
+        "model_version": "sentrix-2026.10.18-e5ccce",
+        "evaluated_at": "2026-10-24T15:50:51+00:00"
+      },
+      "after_scoring": {
+        "rows_in_file": 0,
+        "rows_used": 0,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 0,
+          "scam": 0
+        },
+        "metrics": {},
+        "top_mistakes": [],
+        "fp_rate": null,
+        "threshold": 0.5,
+        "scoring": "combined",
+        "model_version": "sentrix-2026.10.18-e5ccce",
+        "evaluated_at": "2026-10-24T15:50:51+00:00"
+      },
+      "after_translate_train": {
+        "rows_in_file": 0,
+        "rows_used": 0,
+        "rows_skipped_other_script": 0,
+        "label_counts": {
+          "legit": 0,
+          "scam": 0
+        },
+        "metrics": {},
+        "top_mistakes": [],
+        "fp_rate": null,
+        "threshold": 0.5,
+        "scoring": "combined",
+        "model_version": "sentrix-2026.10.24-da4089",
+        "evaluated_at": "2026-10-24T15:50:52+00:00"
+      }
+    }
+  }
+}

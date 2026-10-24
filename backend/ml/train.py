@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from app.features import MODEL_URL_FEATURES, domain_of, extract_url_features  # noqa: E402
+from common import norm_for_overlap  # noqa: E402
 from load_data import load_all  # noqa: E402
 
 
@@ -50,6 +51,27 @@ def metrics(y_true, y_pred) -> dict:
         "balanced_accuracy": round(float(balanced_accuracy_score(y_true, y_pred)), 4) if len(set(y_true)) > 1 else None,
         "confusion_matrix": cm.tolist(),  # [[TN, FP], [FN, TP]]
     }
+
+
+def add_extra_train(tr: pd.DataFrame, te: pd.DataFrame, path: Path) -> tuple[pd.DataFrame, dict]:
+    """Append training-only rows (translate-train). Rows whose text equals a test text are dropped."""
+    raw = path.read_bytes()
+    df = pd.read_csv(path, keep_default_na=False)
+    col = "english_text" if "english_text" in df.columns else "text"
+    extra = pd.DataFrame({"text": df[col].astype(str).str.strip(), "label": df["label"].astype(int)})
+    extra = extra[extra["text"] != ""]
+    test_norm = set(te["text"].map(norm_for_overlap))
+    clash = extra["text"].map(norm_for_overlap).isin(test_norm)
+    extra = extra[~clash]
+    for c in tr.columns:  # same columns as the real training rows
+        if c not in extra.columns:
+            extra[c] = {"channel": "sms_translated", "language": "english", "source": path.name}.get(c, None)
+    info = {"file": path.name, "sha256": hashlib.sha256(raw).hexdigest(), "rows_in_file": int(len(df)),
+            "rows_added": int(len(extra)), "dropped_equal_to_test_text": int(clash.sum()),
+            "label_counts": {str(k): int(v) for k, v in extra["label"].value_counts().items()}}
+    print(f"  extra training rows from {path.name}: +{len(extra):,} (dropped {int(clash.sum())} equal to a test text); "
+          f"test split unchanged ({len(te):,})")
+    return pd.concat([tr, extra[tr.columns]], ignore_index=True), info
 
 
 def build_text_lr() -> Pipeline:
@@ -96,6 +118,9 @@ def main() -> None:
     ap.add_argument("--data-dir", default=str(ROOT / "data" / "kaggle"))
     ap.add_argument("--out-dir", default=str(ROOT / "models"))
     ap.add_argument("--custom-dir", default=str(ROOT / "data" / "custom"))
+    ap.add_argument("--extra-train", help="CSV of extra TRAINING-ONLY rows (english_text|text, label), e.g. translate-train "
+                                          "output data/translate_train/hi_train_en.csv; appended after the split, "
+                                          "so the test split and its metrics stay comparable")
     a = ap.parse_args()
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -111,6 +136,9 @@ def main() -> None:
     strat = text["channel"] + "_" + text["label"].astype(str)
     tr, te = train_test_split(text, test_size=0.2, stratify=strat, random_state=42)
     print(f"  split: train {len(tr):,} / test {len(te):,} (stratified by channel+label, random_state=42)")
+    extra_info = None
+    if a.extra_train:
+        tr, extra_info = add_extra_train(tr, te, Path(a.extra_train))
     lr, t_lr = timed("A: TF-IDF word+char + LR", lambda: build_text_lr().fit(tr["text"], tr["label"]))
     nb, t_nb = timed("B: TF-IDF word + MultinomialNB", lambda: build_text_nb().fit(tr["text"], tr["label"]))
     m_lr = text_breakdown(te, lr.predict(te["text"]))
@@ -147,7 +175,8 @@ def main() -> None:
     joblib.dump(nb, out / "text_nb.joblib")
     joblib.dump(url_models[best], out / "url_model.joblib")
     now = datetime.now(timezone.utc)
-    digest = hashlib.sha1(json.dumps([len(text), len(urls), m_lr["overall"]["f1"]]).encode()).hexdigest()[:6]
+    digest = hashlib.sha1(json.dumps([len(text), len(urls), m_lr["overall"]["f1"],
+                                      extra_info["sha256"] if extra_info else None]).encode()).hexdigest()[:6]
     version = f"sentrix-{now:%Y.%m.%d}-{digest}"
     roles = data["roles"]
     report = {
@@ -166,6 +195,7 @@ def main() -> None:
             "text_by_channel": {f"{c}_{l}": int(n) for (c, l), n in text.groupby(["channel", "label"]).size().items()},
             "url_by_label": {str(k): int(v) for k, v in urls["label"].value_counts().items()},
             "text_train": int(len(tr)), "text_test": int(len(te)), "url_train": int(len(Xtr)), "url_test": int(len(Xte)),
+            "extra_train": extra_info,
         },
         "text": {
             "primary": "logistic_regression",

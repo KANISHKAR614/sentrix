@@ -3,6 +3,7 @@
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import {
   AlertTriangle,
+  BadgeCheck,
   Banknote,
   Briefcase,
   Clock,
@@ -11,6 +12,7 @@ import {
   Info,
   KeyRound,
   Link2,
+  Link2Off,
   LinkIcon,
   Lock,
   Package,
@@ -22,6 +24,7 @@ import {
   Sparkles,
   Languages,
   Type,
+  UserX,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect } from "react";
@@ -29,7 +32,9 @@ import { SectionCard, VERDICT_STYLE, VerdictBadge, pct } from "@/components/app/
 import { useLang } from "@/components/lang";
 import type { AnalyzeResult, Evidence, UrlResult } from "@/lib/api";
 import type { TKey } from "@/lib/i18n";
-import { evidenceDetail, evidenceLabel, explanation } from "@/lib/render";
+import { FeedbackDialog } from "@/components/analyze/feedback-dialog";
+import type { ScoreAdjustment } from "@/lib/api";
+import { LEGIT_KINDS, categoryText, evidenceDetail, evidenceLabel, explanation } from "@/lib/render";
 import { cn } from "@/lib/utils";
 
 export const EVIDENCE_ICON: Record<string, LucideIcon> = {
@@ -52,7 +57,56 @@ export const EVIDENCE_ICON: Record<string, LucideIcon> = {
   url_hyphens: Hash,
   url_many_special: Hash,
   url_model: ShieldAlert,
+  official_link: BadgeCheck,
+  brand_mismatch: Link2Off,
+  sender_dlt: BadgeCheck,
+  sender_mobile: UserX,
 };
+
+const fmtPts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+/** The transparent combined score, line by line (absent on results saved before Phase 3B). */
+function ScoreBreakdownList({ r }: { r: AnalyzeResult }) {
+  const { t } = useLang();
+  const b = r.score_breakdown;
+  if (!b) return null;
+  const label = (a: ScoreAdjustment) => {
+    const p = a.params;
+    switch (a.kind) {
+      case "url_risk": return t("sb_url_risk", { pct: p.pct ?? "" });
+      case "official_link": return t("sb_official_link", { brand: p.brand ?? "" });
+      case "brand_mismatch": return t("sb_brand_mismatch", { brand: p.brand ?? "", domain: p.domain ?? "" });
+      case "sender_dlt": return t("sb_sender_dlt", { sender: p.sender ?? "" });
+      case "sender_mobile": return t("sb_sender_mobile", { category: categoryText(t, p.category ?? "") });
+    }
+  };
+  return (
+    <div className="mt-4 rounded-xl border bg-background/60 p-3 text-sm">
+      <div className="text-xs font-medium text-muted-foreground">{t("sb_title")}</div>
+      <dl className="mt-2 space-y-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="min-w-0">{t(b.base_source === "url" ? "sb_base_url" : "sb_base_message")}</dt>
+          <dd className="shrink-0 font-medium tabular-nums">{fmtPts(Math.round(b.base * 1000) / 10)}</dd>
+        </div>
+        {b.adjustments.map((a) => (
+          <div key={a.kind} className="flex items-baseline justify-between gap-3">
+            <dt className="min-w-0 break-words text-muted-foreground">{label(a)}</dt>
+            <dd className={cn("shrink-0 font-medium tabular-nums", a.points < 0 ? "text-safe" : "text-scam")}>
+              {a.points > 0 ? "+" : "−"}{fmtPts(Math.abs(a.points))}
+            </dd>
+          </div>
+        ))}
+        <div className="flex items-baseline justify-between gap-3 border-t pt-1.5">
+          <dt className="min-w-0 font-medium">
+            {t("sb_final")}
+            {b.clipped && <span className="ml-1 text-xs font-normal text-muted-foreground">({t("sb_clipped")})</span>}
+          </dt>
+          <dd className="shrink-0 font-semibold tabular-nums">{pct(b.final)}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
 
 function Gauge({ value, color }: { value: number; color: string }) {
   const mv = useMotionValue(0);
@@ -109,12 +163,16 @@ export function VerdictCard({ r }: { r: AnalyzeResult }) {
               <dd className="font-semibold tabular-nums">{maxUrl == null ? t("not_used") : pct(maxUrl)}</dd>
             </div>
           </dl>
+          <ScoreBreakdownList r={r} />
           <p className="mt-3 flex gap-2 text-xs text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             <span>
               <b className="font-medium">{t("scoring_rule")}:</b> {t("prob_rule")}
             </span>
           </p>
+          <div className="mt-2 flex justify-end">
+            <FeedbackDialog r={r} />
+          </div>
         </div>
       </div>
     </section>
@@ -168,9 +226,10 @@ function EvidenceRow({ e, r }: { e: Evidence; r: AnalyzeResult }) {
   const { t } = useLang();
   const Icon = EVIDENCE_ICON[e.kind] ?? AlertTriangle;
   const strong = !["link", "url_no_https", "url_long", "phone"].includes(e.kind);
+  const legit = LEGIT_KINDS.has(e.kind);
   return (
     <li className="flex gap-3 rounded-xl border bg-background/60 p-3">
-      <div className={cn("grid size-9 shrink-0 place-items-center rounded-lg", strong ? "bg-scam-soft text-scam" : "bg-warn-soft text-warn")}>
+      <div className={cn("grid size-9 shrink-0 place-items-center rounded-lg", legit ? "bg-safe-soft text-safe" : strong ? "bg-scam-soft text-scam" : "bg-warn-soft text-warn")}>
         <Icon className="size-4" aria-hidden />
       </div>
       <div className="min-w-0">

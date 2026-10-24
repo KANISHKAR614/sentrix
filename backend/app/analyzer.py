@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 
 from . import i18n_text as T
+from . import scoring
+from .brands import brand_link_check, claimed_category, classify_sender, find_brands, official_owner
 from .features import (MODEL_URL_FEATURES, domain_of, extract_url_features, find_urls, is_mainly_tamil,
                        is_whole_url, mask_text, match_rules, suspicious_words_in, tamil_ratio)
 from .graph import build_graph
@@ -133,7 +135,8 @@ def _translate(text: str, lang: str, translator: TranslatorService | None) -> st
                                  translator.reason if translator else "no translator configured")
 
 
-def analyze(models: Models, text: str, input_type: str = "auto", translator: TranslatorService | None = None) -> dict:
+def analyze(models: Models, text: str, input_type: str = "auto", translator: TranslatorService | None = None,
+            sender: str | None = None, combine: str = "combined") -> dict:
     """translate-then-analyse: a Tamil/Kannada/Hindi/Malayalam/Telugu message is translated to English and the
     English text model scores the translation; URLs are always taken from the original text."""
     text = unicodedata.normalize("NFC", text).strip()
@@ -179,8 +182,32 @@ def analyze(models: Models, text: str, input_type: str = "auto", translator: Tra
     for u in url_results:
         evidence.extend(u["evidence"])
 
-    probs = [message["probability"] or 0.0] + [u["probability"] for u in url_results]
-    final = round(max(probs), 4)
+    # brand / link consistency and the optional sender (original text + translation, so ಜಿಯೋ -> "Jio" counts)
+    brands = [] if url_only else find_brands(text, translation)
+    link_check = brand_link_check(brands, [u["domain"] for u in url_results if u["domain"]])
+    sender_type = classify_sender(sender)
+    sender_shown = mask_text(sender.strip()) if sender_type == "mobile" else (sender or "").strip().upper()[:24]
+    sender_claim = claimed_category(brands, text, translation) if sender_type == "mobile" else None
+    if link_check and link_check["status"] == "official":
+        evidence.append(_evidence("ev:official_link", "official_link", [link_check["brand"], link_check["domain"]], "message"))
+    elif link_check:
+        evidence.append(_evidence("ev:brand_mismatch", "brand_mismatch", [link_check["brand"], link_check["domain"]], "message"))
+    if sender_type == "dlt":
+        evidence.append(_evidence("ev:sender_dlt", "sender_dlt", [sender_shown], "message"))
+    elif sender_type == "mobile" and sender_claim:
+        evidence.append(_evidence("ev:sender_mobile", "sender_mobile", [sender_shown, sender_claim], "message"))
+
+    if combine == "max":  # the pre-3B rule, kept only so evaluations can reproduce "before" numbers
+        probs = [message["probability"] or 0.0] + [u["probability"] for u in url_results]
+        final = round(max(probs), 4)
+        breakdown = None
+    else:
+        base, source = (message["probability"] or 0.0, "message") if not url_only else (
+            url_results[0]["probability"] if url_results else 0.0, "url")
+        risky = max((u for u in url_results if not official_owner(u["domain"] or "")),
+                    key=lambda u: u["probability"], default=None)
+        breakdown = scoring.combine(base, source, risky, link_check, sender_type, sender_claim, sender_shown)
+        final = breakdown["final"]
     level = _level(final)
     pct = round(final * 100)
     kinds = {e["kind"] for e in evidence}
@@ -217,6 +244,9 @@ def analyze(models: Models, text: str, input_type: str = "auto", translator: Tra
         "original_text": masked,
         "translation": mask_text(translation) if translated else None,
         "translator": translator.name if translated and translator else None,
+        "score_breakdown": breakdown,
+        "sender_type": sender_type,
+        "brands": [b.name for b in brands],
         "verdict": level, "verdict_en": v["en"], "verdict_ta": v["ta"],
         "explanation_en": expl_en, "explanation_ta": expl_ta,
         "probability": final,

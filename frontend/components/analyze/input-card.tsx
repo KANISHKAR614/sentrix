@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Languages, Link2, Loader2, MessageSquareText, ScanSearch, X } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { useLang } from "@/components/lang";
@@ -39,7 +39,9 @@ export const SAMPLES: { key: TKey; mode: "message" | "url"; text: string }[] = [
 
 type Mode = "message" | "url";
 
-export function InputCard({ onSubmit, pending }: { onSubmit: (text: string, mode: Mode) => void; pending: boolean }) {
+export function InputCard({ onSubmit, pending }: { onSubmit: (text: string, mode: Mode, sender: string) => void; pending: boolean }) {
+  // optional sender as shown on the phone (DLT header or number): evidence for the score, not part of the text
+  const [sender, setSender] = useState("");
   const { t } = useLang();
 
   const schema = useMemo(
@@ -63,13 +65,13 @@ export function InputCard({ onSubmit, pending }: { onSubmit: (text: string, mode
   // only shown, never used to change the interface language
   const detected = mode === "message" && text.trim() ? detectScript(text) : null;
 
-  const submit = form.handleSubmit((v) => onSubmit(v.text.trim(), v.mode));
+  const submit = form.handleSubmit((v) => onSubmit(v.text.trim(), v.mode, sender));
 
   const applySample = (s: (typeof SAMPLES)[number]) => {
     form.setValue("mode", s.mode);
     form.setValue("text", s.text, { shouldValidate: false });
     form.clearErrors();
-    onSubmit(s.text, s.mode);
+    onSubmit(s.text, s.mode, sender);
   };
 
   const field = form.register("text");
@@ -127,6 +129,25 @@ export function InputCard({ onSubmit, pending }: { onSubmit: (text: string, mode
           className="mt-2 block h-12 w-full rounded-xl border bg-background px-4 font-mono text-sm shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-scam"
         />
       )}
+      <div className="mt-3 grid gap-x-3 gap-y-1 sm:grid-cols-[auto_minmax(0,18rem)] sm:items-center">
+        <label htmlFor="sx-sender" className="text-sm font-medium">
+          {t("sender_label")}
+        </label>
+        <input
+          id="sx-sender"
+          value={sender}
+          onChange={(e) => setSender(e.target.value)}
+          maxLength={40}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={t("sender_ph")}
+          aria-describedby="sx-sender-note"
+          className="block h-10 w-full rounded-xl border bg-background px-3 font-mono text-sm shadow-xs outline-none transition-colors placeholder:font-sans placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+        />
+        <p id="sx-sender-note" className="text-xs text-muted-foreground sm:col-span-2">
+          {t("sender_note")}
+        </p>
+      </div>
       <p id="sx-input-err" role="alert" className="mt-1.5 min-h-5 text-sm text-scam">
         {err}
       </p>

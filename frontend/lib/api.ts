@@ -76,6 +76,25 @@ export interface AnalyzeResult {
   original_text?: string;
   translation?: string | null;
   translator?: string | null;
+  // Phase 3B (absent on results saved before it existed)
+  score_breakdown?: ScoreBreakdown | null;
+  sender_type?: "dlt" | "mobile" | "other" | null;
+  brands?: string[];
+}
+
+export interface ScoreAdjustment {
+  kind: "url_risk" | "official_link" | "brand_mismatch" | "sender_dlt" | "sender_mobile";
+  points: number;
+  params: Record<string, string>;
+}
+
+export interface ScoreBreakdown {
+  rule: "combined";
+  base: number;
+  base_source: "message" | "url";
+  adjustments: ScoreAdjustment[];
+  final: number;
+  clipped: boolean;
 }
 
 export interface ApiErrorBody {
@@ -115,9 +134,28 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return res;
 }
 
-export async function analyze(text: string, type: "auto" | "message" | "url"): Promise<AnalyzeResult> {
-  const res = await request("/api/analyze", { method: "POST", body: JSON.stringify({ text, type }) });
+export async function analyze(text: string, type: "auto" | "message" | "url", sender?: string): Promise<AnalyzeResult> {
+  const res = await request("/api/analyze", {
+    method: "POST",
+    body: JSON.stringify({ text, type, sender: sender?.trim() || null }),
+  });
   return res.json();
+}
+
+export async function sendFeedback(r: AnalyzeResult, correction: Verdict): Promise<void> {
+  await request("/api/feedback", {
+    method: "POST",
+    body: JSON.stringify({
+      consent: true,
+      result_id: r.id,
+      masked_text: r.report.masked_text,
+      predicted_verdict: r.verdict,
+      predicted_probability: r.probability,
+      correction,
+      detected_language: r.detected_language ?? null,
+      model_version: r.model_version,
+    }),
+  });
 }
 
 export async function exportObsidian(result: AnalyzeResult, language: "en" | "ta"): Promise<{ blob: Blob; filename: string }> {
@@ -184,6 +222,9 @@ export interface Metrics {
   } | null;
   /** per-language translate-then-analyse results from ml/evaluate_language.py ({} when none) */
   language_eval?: Record<string, LanguageEval>;
+  /** full-pipeline before/after measurements from ml/evaluate_pipeline.py ({} when none) */
+  pipeline_eval?: Record<string, { file: string; stages: Record<string, PipelineStage> }>;
+  scoring?: { rule: string; weights: Record<string, number> };
 }
 
 export interface LanguageEval {
@@ -204,6 +245,17 @@ export interface LanguageEval {
   label_counts: { legit: number; scam: number };
   metrics: Scores;
   english_baseline: { file: string; rows_used: number; metrics: Scores } | null;
+}
+
+export interface PipelineStage {
+  rows_in_file: number;
+  rows_used: number;
+  label_counts: { legit: number; scam: number };
+  metrics: Scores | Record<string, never>;
+  fp_rate: number | null;
+  scoring?: "max" | "combined";
+  model_version: string;
+  evaluated_at: string;
 }
 
 export interface Health {

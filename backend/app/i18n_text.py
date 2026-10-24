@@ -28,10 +28,12 @@ EXPLANATION = {
 NO_REASONS = {"en": "model score only", "ta": "மாதிரி மதிப்பெண் மட்டும்"}
 
 PROBABILITY_RULE = {
-    "en": "Final probability = max(message probability, highest URL probability). "
-          "≥70% = Likely scam, 40–70% = Suspicious, <40% = Likely safe.",
-    "ta": "இறுதி நிகழ்தகவு = அதிகபட்சம்(செய்தி நிகழ்தகவு, அதிகபட்ச இணைப்பு நிகழ்தகவு). "
-          "≥70% = மோசடி எச்சரிக்கை, 40–70% = சந்தேகமானது, <40% = பாதுகாப்பானது.",
+    "en": "Score = message probability plus fixed adjustments: risky non-official link up to +40, official brand link −25, "
+          "brand/link mismatch +30, DLT business sender −10, personal number claiming to be a bank/telecom/government +20; "
+          "clipped to 0–100. ≥70% = Likely scam, 40–70% = Suspicious, <40% = Likely safe.",
+    "ta": "மதிப்பெண் = செய்தி நிகழ்தகவு மற்றும் நிலையான சரிசெய்தல்கள்: அதிகாரப்பூர்வமற்ற ஆபத்தான இணைப்பு அதிகபட்சம் +40, "
+          "அதிகாரப்பூர்வ பிராண்ட் இணைப்பு −25, பிராண்ட்/இணைப்பு பொருந்தாமை +30, DLT வணிக அனுப்புநர் −10, வங்கி/தொலைத்தொடர்பு/அரசு "
+          "எனக் கூறும் தனிப்பட்ட எண் +20; 0–100 வரம்பில். ≥70% = மோசடி எச்சரிக்கை, 40–70% = சந்தேகமானது, <40% = பாதுகாப்பானது.",
 }
 
 TAMIL_LIMITED = {
@@ -145,8 +147,36 @@ EVIDENCE = {
         "detail_en": "URL model probability {terms}% for {url}",
         "detail_ta": "{url} க்கான இணைப்பு மாதிரி நிகழ்தகவு {terms}%"},
 }
-# order in which reasons appear in the verdict sentence
-REASON_PRIORITY = ["urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
+EVIDENCE.update({
+    "official_link": {
+        "label_en": "Official website link", "label_ta": "அதிகாரப்பூர்வ இணையதள இணைப்பு",
+        "reason_en": "official link", "reason_ta": "அதிகாரப்பூர்வ இணைப்பு",
+        "detail_en": "Link goes to the official {brand} website ({domain})",
+        "detail_ta": "இணைப்பு அதிகாரப்பூர்வ {brand} இணையதளத்திற்குச் செல்கிறது ({domain})"},
+    "brand_mismatch": {
+        "label_en": "Brand does not match the link", "label_ta": "பிராண்டும் இணைப்பும் பொருந்தவில்லை",
+        "reason_en": "brand/link mismatch", "reason_ta": "பிராண்ட்/இணைப்பு பொருந்தாமை",
+        "detail_en": "Claims to be {brand} but links to {domain}",
+        "detail_ta": "{brand} எனக் கூறுகிறது, ஆனால் {domain} க்கு இணைக்கிறது"},
+    "sender_dlt": {
+        "label_en": "Registered business sender", "label_ta": "பதிவுசெய்யப்பட்ட வணிக அனுப்புநர்",
+        "reason_en": "registered sender", "reason_ta": "பதிவுசெய்யப்பட்ட அனுப்புநர்",
+        "detail_en": "Sent from a DLT business header ({sender}). Sender names can sometimes be faked — this is evidence, not proof.",
+        "detail_ta": "DLT வணிகத் தலைப்பிலிருந்து அனுப்பப்பட்டது ({sender}). அனுப்புநர் பெயர்கள் சில நேரங்களில் போலியாக இருக்கலாம் — இது சான்று, உறுதி அல்ல."},
+    "sender_mobile": {
+        "label_en": "Personal number posing as an organisation", "label_ta": "நிறுவனமாக நடிக்கும் தனிப்பட்ட எண்",
+        "reason_en": "personal-number sender", "reason_ta": "தனிப்பட்ட எண் அனுப்புநர்",
+        "detail_en": "Claims to be a {category} but was sent from a personal mobile number ({sender})",
+        "detail_ta": "{category} எனக் கூறுகிறது, ஆனால் தனிப்பட்ட மொபைல் எண்ணிலிருந்து ({sender}) அனுப்பப்பட்டது"},
+})
+CATEGORY = {"bank": {"en": "bank", "ta": "வங்கி"}, "telecom": {"en": "telecom operator", "ta": "தொலைத்தொடர்பு நிறுவனம்"},
+            "government": {"en": "government office", "ta": "அரசு அலுவலகம்"}}
+# kinds whose terms are named values rather than quoted words
+NAMED_TERMS = {"official_link": ("brand", "domain"), "brand_mismatch": ("brand", "domain"),
+               "sender_dlt": ("sender",), "sender_mobile": ("sender", "category")}
+
+# order in which reasons appear in the verdict sentence (legitimacy evidence – official_link, sender_dlt – is never a reason)
+REASON_PRIORITY = ["brand_mismatch", "sender_mobile", "urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
                    "url_shortener", "url_suspicious_word", "url_suspicious_tld", "phone", "model_terms"]
 
 GRAPH = {
@@ -192,6 +222,8 @@ ERRORS = {
     "TRANSLATION_FAILED": {
         "en": "The message could not be translated, so it was not scored. Please try again.",
         "ta": "செய்தியை மொழிபெயர்க்க முடியவில்லை, எனவே மதிப்பிடப்படவில்லை. மீண்டும் முயற்சிக்கவும்."},
+    "CONSENT_REQUIRED": {"en": "Please tick the consent box before sending a report.",
+                         "ta": "அறிக்கையை அனுப்பும் முன் ஒப்புதல் பெட்டியைத் தேர்வு செய்யவும்."},
     "NOT_FOUND": {"en": "Not found.", "ta": "கிடைக்கவில்லை."},
     "INTERNAL": {"en": "Something went wrong on the server.", "ta": "சேவையகத்தில் ஏதோ தவறு நடந்தது."},
 }
@@ -215,10 +247,15 @@ def quote(terms: list[str]) -> str:
 def evidence_text(kind: str, terms, url: str = "") -> dict[str, str]:
     t = EVIDENCE[kind]
     filled = quote(terms) if isinstance(terms, list) else str(terms)
+    named = {lang: dict(zip(NAMED_TERMS.get(kind, ()), terms if isinstance(terms, list) else [terms]))
+             for lang in ("en", "ta")}
+    for lang in ("en", "ta"):
+        if "category" in named[lang]:
+            named[lang]["category"] = CATEGORY.get(named[lang]["category"], {}).get(lang, named[lang]["category"])
     return {
         "label_en": t["label_en"], "label_ta": t["label_ta"],
-        "detail_en": t["detail_en"].format(terms=filled, url=url),
-        "detail_ta": t["detail_ta"].format(terms=filled, url=url),
+        "detail_en": t["detail_en"].format(terms=filled, url=url, **named["en"]),
+        "detail_ta": t["detail_ta"].format(terms=filled, url=url, **named["ta"]),
     }
 
 

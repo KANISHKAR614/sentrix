@@ -2,11 +2,12 @@
   "hi": {
     "lang": "hi",
     "file": "hi_multilingual_spam.csv",
-    "source": "Kaggle 'Multilingual Spam Data' – Hindi column, rows not in training",
+    "source": "Kaggle 'Multilingual Spam Data' (data-en-hi-de-fr.csv.xlsx), Hindi column",
     "caveat": "The dataset's Hindi is a machine translation of 2012-era UK SMS, so this measures Hindi->English round-trip robustness, not performance on real Indian Hindi messages.",
     "caveat_id": "machine_translated_sms",
+    "source_id": "kaggle_multilingual_spam_hi",
     "dataset_build": {
-      "built_at": "2026-10-24T12:17:45+00:00",
+      "built_at": "2026-10-24T14:36:00+00:00",
       "near_duplicate_threshold": 0.8,
       "split": "train.py split, random_state=42",
       "rows_in_file": 5572,
@@ -19,10 +20,14 @@
       "label_counts": {
         "ham": 1048,
         "spam": 116
-      }
+      },
+      "translate_train_dropped_same_hindi_as_test": 4,
+      "translate_train_rows": 4029,
+      "translate_train_not_devanagari": 42,
+      "english_test_rows": 1831
     },
-    "evaluated_at": "2026-10-24T14:10:06+00:00",
-    "model_version": "sentrix-2026.10.18-e5ccce",
+    "evaluated_at": "2026-10-24T16:09:04+00:00",
+    "model_version": "sentrix-2026.10.24-da4089",
     "translator": "ai4bharat/indictrans2-indic-en-dist-200M",
     "threshold": 0.5,
     "rows_in_file": 1164,
@@ -34,19 +39,19 @@
     },
     "metrics": {
       "n": 1164,
-      "accuracy": 0.9407,
-      "precision": 0.9434,
-      "recall": 0.431,
-      "f1": 0.5917,
-      "balanced_accuracy": 0.7141,
+      "accuracy": 0.9665,
+      "precision": 0.9753,
+      "recall": 0.681,
+      "f1": 0.802,
+      "balanced_accuracy": 0.8396,
       "confusion_matrix": [
         [
-          1045,
-          3
+          1046,
+          2
         ],
         [
-          66,
-          50
+          37,
+          79
         ]
       ]
     },
@@ -54,52 +59,52 @@
       {
         "text": "क्षमा करें मैं जब आप समय है बात याद किया है। मैं ••••••02 पर हूँ",
         "label": 1,
-        "probability": 0.0383
+        "probability": 0.0257
+      },
+      {
+        "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
+        "label": 1,
+        "probability": 0.1211
+      },
+      {
+        "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
+        "label": 1,
+        "probability": 0.1211
+      },
+      {
+        "text": "♪सर!",
+        "label": 1,
+        "probability": 0.1222
+      },
+      {
+        "text": "♪सर!",
+        "label": 1,
+        "probability": 0.1222
+      },
+      {
+        "text": "♪सर!",
+        "label": 1,
+        "probability": 0.1222
       },
       {
         "text": "यह केन के सभी सामान के साथ आता है!",
         "label": 1,
-        "probability": 0.0892
+        "probability": 0.1286
       },
       {
         "text": "लगता है कि मैं कौन हूँ? यह पहली बार है जब मैं एक वेब पृष्ठ WWWJASS.CACARS. मैं सब कुछ पढ़ रहा हूँ. मैं आपकी राय के लिए इंतजार कर रहा हूँ. मैं आपका दोस्त 1/1 होन",
         "label": 1,
-        "probability": 0.0929
+        "probability": 0.1671
       },
       {
-        "text": "फ्रीएमग: अरे - मैं बेफ़ी हूँ 25 और मनुष्यों को संतुष्ट करने के लिए प्यार. घर अकेला लग रहा है. उत्तर 2 पीआईएक्स!",
+        "text": "समलैंगिक पुरुषों के लिए एक जी.23.23.23.23.जी.",
         "label": 1,
-        "probability": 0.1006
+        "probability": 0.1862
       },
       {
         "text": "जुलाई 2007 में Seppapawads में फिल्म की शुरुआत में मारे गए दल का नाम दिया गया है? एक-हर दिन, B-2- तेज दिन, सी. (अ, बी, बी या सी)",
         "label": 1,
-        "probability": 0.1176
-      },
-      {
-        "text": "♪सर!",
-        "label": 1,
-        "probability": 0.1195
-      },
-      {
-        "text": "♪सर!",
-        "label": 1,
-        "probability": 0.1195
-      },
-      {
-        "text": "♪सर!",
-        "label": 1,
-        "probability": 0.1195
-      },
-      {
-        "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
-        "label": 1,
-        "probability": 0.1426
-      },
-      {
-        "text": "ई. एन. ए. ए., ए., ए., ए.सी., एम.",
-        "label": 1,
-        "probability": 0.1426
+        "probability": 0.1945
       }
     ],
     "english_baseline": {
@@ -107,23 +112,22 @@
       "rows_used": 1164,
       "metrics": {
         "n": 1164,
-        "accuracy": 0.9828,
-        "precision": 0.9706,
-        "recall": 0.8534,
-        "f1": 0.9083,
-        "balanced_accuracy": 0.9253,
+        "accuracy": 0.988,
+        "precision": 0.9722,
+        "recall": 0.9052,
+        "f1": 0.9375,
+        "balanced_accuracy": 0.9512,
         "confusion_matrix": [
           [
             1045,
             3
           ],
           [
-            17,
-            99
+            11,
+            105
           ]
         ]
       }
-    },
-    "source_id": "kaggle_multilingual_spam_hi"
+    }
   }
 }

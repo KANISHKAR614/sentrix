@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { EmptyState, MeasuredEn, SectionCard, StatTile, pct } from "@/components/app/common";
 import { LanguageSupport } from "@/components/app/language-support";
+import { PipelineEval, ScoringRule } from "@/components/app/pipeline-eval";
 import { useLang } from "@/components/lang";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -310,6 +311,10 @@ export function MetricsView() {
           </p>
         </SectionCard>
       </div>
+
+      <PipelineEval m={m} />
+
+      <ScoringRule m={m} />
 
       <LanguageSupport m={m} />
 

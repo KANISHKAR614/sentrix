@@ -18,6 +18,8 @@ class ErrorResponse(BaseModel):
 class AnalyzeRequest(BaseModel):
     text: str = Field(description=f"SMS / e-mail text or a URL (max {MAX_CHARS} characters)")
     type: Literal["auto", "message", "url"] = "auto"
+    sender: Optional[str] = Field(None, max_length=40, description="optional sender as shown on the phone, e.g. "
+                                  "AX-HDFCBK (DLT header) or +91 98765 43210; evidence, not proof")
 
     model_config = ConfigDict(json_schema_extra={"examples": [
         {"text": "URGENT: your KYC expires today. Update at http://secure-kyc-update.example/verify", "type": "auto"},
@@ -87,6 +89,21 @@ class Report(BaseModel):
     masked_text: str
 
 
+class ScoreAdjustment(BaseModel):
+    kind: Literal["url_risk", "official_link", "brand_mismatch", "sender_dlt", "sender_mobile"]
+    points: float
+    params: dict[str, str] = {}
+
+
+class ScoreBreakdown(BaseModel):
+    rule: Literal["combined"] = "combined"
+    base: float = Field(description="message probability (or URL probability for a URL-only input), 0-1")
+    base_source: Literal["message", "url"]
+    adjustments: list[ScoreAdjustment] = []
+    final: float
+    clipped: bool = False
+
+
 class AnalyzeResponse(BaseModel):
     id: str
     created_at: str
@@ -119,11 +136,30 @@ class AnalyzeResponse(BaseModel):
     original_text: str = Field("", description="the submitted text, masked like the report")
     translation: Optional[str] = Field(None, description="English translation the text model scored (masked)")
     translator: Optional[str] = None
+    # Phase 3B (defaults keep older saved results valid)
+    score_breakdown: Optional[ScoreBreakdown] = None
+    sender_type: Optional[Literal["dlt", "mobile", "other"]] = None
+    brands: list[str] = []
 
 
 class ExportRequest(BaseModel):
     result: AnalyzeResponse
     language: Literal["en", "ta"] = "en"
+
+
+class FeedbackRequest(BaseModel):
+    consent: bool = Field(description="must be true: the user agreed to send the masked text, result and correction")
+    result_id: str = Field(max_length=32)
+    masked_text: str = Field(max_length=MAX_CHARS, description="the result's masked text (masked again on the server)")
+    predicted_verdict: Literal["scam", "suspicious", "safe"]
+    predicted_probability: Optional[float] = Field(None, ge=0, le=1)
+    correction: Literal["scam", "suspicious", "safe"]
+    detected_language: Optional[Literal["en", "ta", "kn", "hi", "ml", "te"]] = None
+    model_version: Optional[str] = Field(None, max_length=64)
+
+
+class FeedbackResponse(BaseModel):
+    saved: bool
 
 
 class HealthResponse(BaseModel):

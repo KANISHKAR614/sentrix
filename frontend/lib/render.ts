@@ -8,7 +8,7 @@ import { isLang } from "@/lib/locales";
 type T = (key: TKey, vars?: Record<string, string | number>) => string;
 
 // order in which reasons appear in the verdict sentence (same as REASON_PRIORITY in the backend)
-const REASON_PRIORITY = ["urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
+const REASON_PRIORITY = ["brand_mismatch", "sender_mobile", "urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
   "url_shortener", "url_suspicious_word", "url_suspicious_tld", "phone", "model_terms"];
 
 const evKey = (kind: string, part: "label" | "reason" | "detail"): TKey | null => {
@@ -18,6 +18,17 @@ const evKey = (kind: string, part: "label" | "reason" | "detail"): TKey | null =
 
 const quote = (terms: string[]) => terms.map((x) => `"${x}"`).join(", ");
 const NUMERIC_TERMS = new Set(["url_long", "url_many_subdomains", "url_hyphens", "url_many_special", "url_model"]);
+// kinds whose terms are named values (same as NAMED_TERMS in the backend)
+const NAMED_TERMS: Record<string, string[]> = {
+  official_link: ["brand", "domain"],
+  brand_mismatch: ["brand", "domain"],
+  sender_dlt: ["sender"],
+  sender_mobile: ["sender", "category"],
+};
+/** evidence that speaks FOR legitimacy (shown in green, never a reason for a scam verdict) */
+export const LEGIT_KINDS = new Set(["official_link", "sender_dlt"]);
+
+export const categoryText = (t: T, c: string) => (hasKey(`cat_${c}`) ? t(`cat_${c}` as TKey) : c);
 
 export const verdictText = (t: T, v: Verdict) => t(`rv_${v}` as TKey);
 
@@ -29,6 +40,12 @@ export function evidenceLabel(t: T, e: Evidence): string {
 export function evidenceDetail(t: T, e: Evidence, r?: AnalyzeResult): string {
   const k = evKey(e.kind, "detail");
   if (!k) return e.detail_en;
+  const named = NAMED_TERMS[e.kind];
+  if (named) {
+    const vars = Object.fromEntries(named.map((name, i) => [name, e.terms[i] ?? ""]));
+    if (vars.category) vars.category = categoryText(t, vars.category);
+    return t(k, vars);
+  }
   const terms = NUMERIC_TERMS.has(e.kind) ? (e.terms[0] ?? "") : quote(e.terms);
   const url = e.kind === "url_model" ? (r?.urls.find((u) => u.id === e.source)?.url ?? "") : "";
   return t(k, { terms, url });

@@ -1,0 +1,282 @@
+{
+  "_about": "Official website domains of common Indian senders, used for brand-domain consistency evidence. Edit backend/data/official_domains.json (local copy, preferred when present); this default ships with the code. 'domains' are REGISTERED domains (public-suffix aware: hdfc.bank.in, sbi.co.in); every subdomain of them counts. 'dlt_headers' are optional 6-character DLT header codes (e.g. HDFCBK) – only add ones you have verified. A '*.<suffix>' entry means every domain under that public suffix (SBI owns the .sbi TLD).",
+  "_verified": "2026-10-24: each domain served HTTPS and its homepage names the brand (bank domains redirect to *.bank.in).",
+  "brands": [
+    {
+      "id": "jio",
+      "name": "Jio",
+      "category": "telecom",
+      "domains": [
+        "jio.com"
+      ],
+      "aliases": [
+        "Jio",
+        "Reliance Jio",
+        "MyJio",
+        "जियो",
+        "ஜியோ",
+        "ಜಿಯೋ",
+        "ജിയോ",
+        "జియో"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "airtel",
+      "name": "Airtel",
+      "category": "telecom",
+      "domains": [
+        "airtel.in",
+        "airtel.com"
+      ],
+      "aliases": [
+        "Airtel",
+        "Bharti Airtel",
+        "एयरटेल",
+        "ஏர்டெல்",
+        "ಏರ್ಟೆಲ್",
+        "എയർടെൽ",
+        "ఎయిర్టెల్"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "vi",
+      "name": "Vi (Vodafone Idea)",
+      "category": "telecom",
+      "domains": [
+        "myvi.in"
+      ],
+      "aliases": [
+        "Vodafone Idea",
+        "Vodafone",
+        "Vi app",
+        "Vi Prepaid",
+        "Vi Postpaid",
+        "वोडाफोन"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "bsnl",
+      "name": "BSNL",
+      "category": "telecom",
+      "domains": [
+        "bsnl.co.in",
+        "bsnl.in"
+      ],
+      "aliases": [
+        "BSNL",
+        "बीएसएनएल",
+        "பிஎஸ்என்எல்",
+        "ಬಿಎಸ್ಎನ್ಎಲ್",
+        "ബിഎസ്എൻഎൽ",
+        "బీఎస్ఎన్ఎల్"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "sbi",
+      "name": "State Bank of India",
+      "category": "bank",
+      "domains": [
+        "sbi.bank.in",
+        "sbi.co.in",
+        "*.sbi"
+      ],
+      "aliases": [
+        "SBI",
+        "State Bank of India",
+        "State Bank",
+        "YONO",
+        "एसबीआई",
+        "स्टेट बैंक",
+        "எஸ்பிஐ",
+        "ஸ்டேட் வங்கி"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "hdfc",
+      "name": "HDFC Bank",
+      "category": "bank",
+      "domains": [
+        "hdfc.bank.in",
+        "hdfcbank.com"
+      ],
+      "aliases": [
+        "HDFC",
+        "HDFC Bank",
+        "एचडीएफसी"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "icici",
+      "name": "ICICI Bank",
+      "category": "bank",
+      "domains": [
+        "icici.bank.in",
+        "icicibank.com"
+      ],
+      "aliases": [
+        "ICICI",
+        "ICICI Bank",
+        "iMobile",
+        "आईसीआईसीआई"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "axis",
+      "name": "Axis Bank",
+      "category": "bank",
+      "domains": [
+        "axis.bank.in",
+        "axisbank.com"
+      ],
+      "aliases": [
+        "Axis Bank",
+        "एक्सिस बैंक"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "kotak",
+      "name": "Kotak Mahindra Bank",
+      "category": "bank",
+      "domains": [
+        "kotak.bank.in",
+        "kotak.com"
+      ],
+      "aliases": [
+        "Kotak",
+        "Kotak Mahindra",
+        "कोटक"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "indiapost",
+      "name": "India Post",
+      "category": "government",
+      "domains": [
+        "indiapost.gov.in"
+      ],
+      "aliases": [
+        "India Post",
+        "Indian Post",
+        "IndiaPost",
+        "Speed Post",
+        "भारतीय डाक",
+        "इंडिया पोस्ट",
+        "இந்தியா போஸ்ட்",
+        "அஞ்சல் துறை"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "paytm",
+      "name": "Paytm",
+      "category": "payment",
+      "domains": [
+        "paytm.com"
+      ],
+      "aliases": [
+        "Paytm",
+        "पेटीएम"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "phonepe",
+      "name": "PhonePe",
+      "category": "payment",
+      "domains": [
+        "phonepe.com"
+      ],
+      "aliases": [
+        "PhonePe",
+        "Phone Pe",
+        "फोनपे"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "npci",
+      "name": "NPCI / BHIM",
+      "category": "payment",
+      "domains": [
+        "npci.org.in",
+        "bhimupi.org.in"
+      ],
+      "aliases": [
+        "NPCI",
+        "BHIM"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "category": "delivery",
+      "domains": [
+        "amazon.in",
+        "amazon.com"
+      ],
+      "aliases": [
+        "Amazon",
+        "अमेज़न"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "flipkart",
+      "name": "Flipkart",
+      "category": "delivery",
+      "domains": [
+        "flipkart.com"
+      ],
+      "aliases": [
+        "Flipkart",
+        "फ्लिपकार्ट"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "delhivery",
+      "name": "Delhivery",
+      "category": "delivery",
+      "domains": [
+        "delhivery.com"
+      ],
+      "aliases": [
+        "Delhivery"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "bluedart",
+      "name": "Blue Dart",
+      "category": "delivery",
+      "domains": [
+        "bluedart.com"
+      ],
+      "aliases": [
+        "Blue Dart",
+        "BlueDart"
+      ],
+      "dlt_headers": []
+    }
+  ],
+  "not_verified": [
+    {
+      "name": "DTDC",
+      "domains": [
+        "dtdc.in",
+        "dtdc.com"
+      ],
+      "reason": "2026-10-24: dtdc.in redirects to dtdc.com, whose TLS certificate chain could not be verified and which timed out; not added."
+    }
+  ]
+}
