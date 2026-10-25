@@ -20,6 +20,8 @@ export interface UrlResult {
   domain: string;
   probability: number;
   features: Record<string, number>;
+  shortener?: boolean;
+  chat_link?: boolean;
   evidence: Evidence[];
 }
 
@@ -80,10 +82,13 @@ export interface AnalyzeResult {
   score_breakdown?: ScoreBreakdown | null;
   sender_type?: "dlt" | "mobile" | "other" | null;
   brands?: string[];
+  // Fix A: the text looks like a copied web / shopping page
+  page_detected?: { kind: "shopping_page"; score: number; cues: string[]; message_analyzed: boolean } | null;
 }
 
 export interface ScoreAdjustment {
-  kind: "url_risk" | "official_link" | "brand_mismatch" | "sender_dlt" | "sender_mobile";
+  kind: "url_risk" | "official_link" | "brand_mismatch" | "sender_dlt" | "sender_mobile"
+    | "shortener_floor" | "shortener_word" | "whatsapp_claim";
   points: number;
   params: Record<string, string>;
 }
@@ -91,7 +96,7 @@ export interface ScoreAdjustment {
 export interface ScoreBreakdown {
   rule: "combined";
   base: number;
-  base_source: "message" | "url";
+  base_source: "message" | "url" | "shortener";
   adjustments: ScoreAdjustment[];
   final: number;
   clipped: boolean;
@@ -134,10 +139,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   return res;
 }
 
-export async function analyze(text: string, type: "auto" | "message" | "url", sender?: string): Promise<AnalyzeResult> {
+export async function analyze(text: string, type: "auto" | "message" | "url", sender?: string, asMessage = false): Promise<AnalyzeResult> {
   const res = await request("/api/analyze", {
     method: "POST",
-    body: JSON.stringify({ text, type, sender: sender?.trim() || null }),
+    body: JSON.stringify({ text, type, sender: sender?.trim() || null, as_message: asMessage }),
   });
   return res.json();
 }

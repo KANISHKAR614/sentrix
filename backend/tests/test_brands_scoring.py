@@ -112,7 +112,7 @@ def test_sender_dlt_and_mobile(client):
 
 
 def test_risky_unbranded_link_adds_bounded_points(client):
-    body = post(client, "hi, the photos from saturday are here bit.ly/abc123")
+    body = post(client, "hi, the photos from saturday are here http://photos-share-now.xyz/abc123")
     a = adj(body)
     u = body["urls"][0]["probability"]
     if u > 0.5:

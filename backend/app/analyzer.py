@@ -19,7 +19,9 @@ from .brands import brand_link_check, claimed_category, classify_sender, find_br
 from .features import (MODEL_URL_FEATURES, domain_of, extract_url_features, find_urls, is_mainly_tamil,
                        is_whole_url, mask_text, match_rules, suspicious_words_in, tamil_ratio)
 from .graph import build_graph
+from .linkrules import is_chat_link, is_shortener
 from .obsidian import letter_hash
+from .pagedetect import detect_page
 from .script_detect import LANGUAGE_NAME, detect_language
 from .translator import TranslationError, TranslatorService
 
@@ -94,10 +96,12 @@ def analyze_url(models: Models, url: str) -> dict:
     feats = extract_url_features(url)
     prob = float(models.url.predict_proba(pd.DataFrame([feats])[MODEL_URL_FEATURES])[0, 1])
     shown = mask_text(url)
+    host = domain_of(url)
+    shortener, chat = is_shortener(host), is_chat_link(host)
     ev = []
     checks = [
         ("url_ip", feats["has_ip_host"], [shown]),
-        ("url_shortener", feats["is_shortener"], [shown]),
+        ("url_shortener", shortener, [shown]),
         ("url_no_https", not feats["uses_https"], [shown]),
         ("url_suspicious_word", feats["suspicious_words_count"], suspicious_words_in(url)),
         ("url_suspicious_tld", feats["tld_suspicious"], ["." + domain_of(url).rsplit(".", 1)[-1]]),
@@ -109,10 +113,12 @@ def analyze_url(models: Models, url: str) -> dict:
     for kind, hit, terms in checks:
         if hit:
             ev.append(_evidence(f"ev:{kind}:{uid[4:]}", kind, terms, uid))
-    if prob >= 0.4:
+    if chat:
+        ev.append(_evidence(f"ev:whatsapp_chat:{uid[4:]}", "whatsapp_chat", [shown], uid))
+    if prob >= 0.4 and not shortener and not chat:  # the model cannot judge a hidden destination or a chat link
         ev.append(_evidence(f"ev:url_model:{uid[4:]}", "url_model", round(prob * 100), uid, url=shown))
     return {"id": uid, "url": shown, "domain": domain_of(url), "probability": round(prob, 4),
-            "features": feats, "evidence": ev}
+            "shortener": shortener, "chat_link": chat, "features": feats, "evidence": ev}
 
 
 def _translate(text: str, lang: str, translator: TranslatorService | None) -> str | None:
@@ -136,7 +142,7 @@ def _translate(text: str, lang: str, translator: TranslatorService | None) -> st
 
 
 def analyze(models: Models, text: str, input_type: str = "auto", translator: TranslatorService | None = None,
-            sender: str | None = None, combine: str = "combined") -> dict:
+            sender: str | None = None, combine: str = "combined", as_message: bool = False) -> dict:
     """translate-then-analyse: a Tamil/Kannada/Hindi/Malayalam/Telugu message is translated to English and the
     English text model scores the translation; URLs are always taken from the original text."""
     text = unicodedata.normalize("NFC", text).strip()
@@ -150,12 +156,17 @@ def analyze(models: Models, text: str, input_type: str = "auto", translator: Tra
     mainly_tamil = is_mainly_tamil(text)
     tamil_limited = bool(mainly_tamil and not tamil_found and not url_only and not translated)
 
+    page = None if url_only else detect_page(text)
+    skip_message = bool(page) and not as_message  # a copied web page is not a message: no message verdict
+    if page:
+        page["message_analyzed"] = not skip_message
     evidence: list[dict] = []
     message = {"probability": None, "model_probability": None, "rule_probability": None, "top_terms": []}
     if url_only:
         urls = [text]
     else:
         urls = find_urls(text)[:MAX_URLS]
+    if not url_only and not skip_message:
         model_p = float(models.text.predict_proba([model_text])[0, 1])
         hits = match_rules(text)
         if translated:  # English rule words found in the translation (links/phones come from the original)
@@ -204,9 +215,17 @@ def analyze(models: Models, text: str, input_type: str = "auto", translator: Tra
     else:
         base, source = (message["probability"] or 0.0, "message") if not url_only else (
             url_results[0]["probability"] if url_results else 0.0, "url")
-        risky = max((u for u in url_results if not official_owner(u["domain"] or "")),
+        judged = [u for u in url_results if not u["shortener"] and not u["chat_link"]]
+        risky = max((u for u in judged if not official_owner(u["domain"] or "")),
                     key=lambda u: u["probability"], default=None)
-        breakdown = scoring.combine(base, source, risky, link_check, sender_type, sender_claim, sender_shown)
+        short = next((u for u in url_results if u["shortener"]), None)
+        shortener = {"url": short["url"], "word": bool(short["features"]["suspicious_words_count"])} if short else None
+        who = (brands[0].name if brands else claimed_category([], text, translation)) if not url_only else None
+        wa_claim = bool(who and any(u["chat_link"] for u in url_results))
+        if wa_claim:
+            evidence.append(_evidence("ev:whatsapp_claim", "whatsapp_claim", [who], "message"))
+        breakdown = scoring.combine(base, source, risky, link_check, sender_type, sender_claim, sender_shown,
+                                    shortener=shortener, whatsapp_claim=wa_claim)
         final = breakdown["final"]
     level = _level(final)
     pct = round(final * 100)
@@ -245,6 +264,7 @@ def analyze(models: Models, text: str, input_type: str = "auto", translator: Tra
         "translation": mask_text(translation) if translated else None,
         "translator": translator.name if translated and translator else None,
         "score_breakdown": breakdown,
+        "page_detected": page,
         "sender_type": sender_type,
         "brands": [b.name for b in brands],
         "verdict": level, "verdict_en": v["en"], "verdict_ta": v["ta"],

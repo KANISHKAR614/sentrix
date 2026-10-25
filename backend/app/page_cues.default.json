@@ -1,0 +1,16 @@
+{
+  "_about": "Web/shopping-page furniture that people do not write in an SMS or e-mail. A text is treated as a copied web page when at least min_kinds distinct kinds match and the summed weight is at least min_score. Edit backend/data/page_cues.json (local copy, preferred when present).",
+  "min_kinds": 4,
+  "min_score": 8,
+  "cues": {
+    "cart": {"weight": 2, "patterns": ["add to cart", "add to bag", "add to basket", "go to cart", "buy now", "buy with 1-click"]},
+    "seller": {"weight": 2, "patterns": ["sold by", "ships from", "fulfilled by", "seller:", "visit the .{1,40} store"]},
+    "ratings": {"weight": 2, "patterns": ["\\d(?:\\.\\d)? out of 5", "[\\d,]+ (?:global )?(?:ratings|reviews)", "customer reviews", "top reviews"]},
+    "price_block": {"weight": 2, "patterns": ["m\\.?r\\.?p\\.?\\s*[:₹]", "inclusive of all taxes", "save extra", "you save"]},
+    "delivery_block": {"weight": 1, "patterns": ["free delivery", "delivery by", "get it by", "deliver to", "enter pincode"]},
+    "site_nav": {"weight": 2, "patterns": ["account & lists", "returns & orders", "all categories", "your orders", "hello, sign in", "today's deals"]},
+    "tab_bar": {"weight": 2, "patterns": ["home\\s+categories\\s+(?:wishlist\\s+)?(?:cart|account)", "home\\s+(?:cart\\s+)?account\\s+menu", "home\\s+deals\\s+cart"]},
+    "product_page": {"weight": 2, "patterns": ["about this item", "product description", "product details", "specifications", "customers also bought", "customer questions"]},
+    "listing": {"weight": 1, "patterns": ["sort by", "sponsored", "related products", "limited time deal", "deal of the day"]}
+  }
+}

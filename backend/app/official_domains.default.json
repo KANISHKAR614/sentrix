@@ -1,6 +1,6 @@
 {
   "_about": "Official website domains of common Indian senders, used for brand-domain consistency evidence. Edit backend/data/official_domains.json (local copy, preferred when present); this default ships with the code. 'domains' are REGISTERED domains (public-suffix aware: hdfc.bank.in, sbi.co.in); every subdomain of them counts. 'dlt_headers' are optional 6-character DLT header codes (e.g. HDFCBK) – only add ones you have verified. A '*.<suffix>' entry means every domain under that public suffix (SBI owns the .sbi TLD).",
-  "_verified": "2026-10-24: each domain served HTTPS and its homepage names the brand (bank domains redirect to *.bank.in).",
+  "_verified": "2026-10-24: each domain served HTTPS and its homepage names the brand (bank domains redirect to *.bank.in). 2026-10-25: amzn.to (Amazon short links), youtube.com / youtu.be added (user-specified).",
   "brands": [
     {
       "id": "jio",
@@ -222,7 +222,8 @@
       "category": "delivery",
       "domains": [
         "amazon.in",
-        "amazon.com"
+        "amazon.com",
+        "amzn.to"
       ],
       "aliases": [
         "Amazon",
@@ -265,6 +266,19 @@
       "aliases": [
         "Blue Dart",
         "BlueDart"
+      ],
+      "dlt_headers": []
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "category": "media",
+      "domains": [
+        "youtube.com",
+        "youtu.be"
+      ],
+      "aliases": [
+        "YouTube"
       ],
       "dlt_headers": []
     }

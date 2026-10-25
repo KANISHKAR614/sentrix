@@ -1,0 +1,6 @@
+{
+  "_about": "Link-shortener services: the real destination is hidden. Edit backend/data/shorteners.json (local copy, preferred when present). Brand-owned short links (amzn.to, youtu.be) are NOT shorteners: they are in official_domains.json. wa.me is a WhatsApp chat link, handled separately.",
+  "domains": ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "cutt.ly", "ow.ly", "is.gd", "rb.gy", "tiny.cc",
+              "shorturl.at", "buff.ly", "rebrand.ly", "t.ly"],
+  "chat_domains": ["wa.me"]
+}

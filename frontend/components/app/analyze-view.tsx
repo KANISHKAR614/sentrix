@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { InputCard, type Mode } from "@/components/analyze/input-card";
 import { ReportCard } from "@/components/analyze/report-card";
-import { EvidenceList, TamilNotice, TranslationPanel, UrlBreakdown, VerdictCard } from "@/components/analyze/result-panels";
+import { EvidenceList, PageNotice, TamilNotice, TranslationPanel, UrlBreakdown, VerdictCard } from "@/components/analyze/result-panels";
 import { ThreatGraph } from "@/components/analyze/threat-graph";
 import { EmptyState } from "@/components/app/common";
 import { useLang } from "@/components/lang";
@@ -37,6 +37,7 @@ function ResultSkeleton() {
 export function AnalyzeView() {
   const { t, lang } = useLang();
   const [result, setResult] = useState<AnalyzeResult | null>(null);
+  const [last, setLast] = useState<{ text: string; mode: Mode; sender: string } | null>(null);
 
   // a history item opened from /history
   useEffect(() => {
@@ -53,8 +54,8 @@ export function AnalyzeView() {
   }, []);
 
   const m = useMutation({
-    mutationFn: ({ text, mode, sender }: { text: string; mode: Mode; sender: string }) =>
-      analyze(text, mode === "url" ? "url" : "auto", sender),
+    mutationFn: ({ text, mode, sender, asMessage }: { text: string; mode: Mode; sender: string; asMessage?: boolean }) =>
+      analyze(text, mode === "url" ? "url" : "auto", sender, asMessage),
     onSuccess: (r) => {
       setResult(r);
       saveToHistory(r);
@@ -71,13 +72,17 @@ export function AnalyzeView() {
         <h2 className="text-2xl font-bold tracking-tight">{t("analyze_title")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("analyze_sub")}</p>
       </div>
-      <InputCard pending={m.isPending} onSubmit={(text, mode, sender) => m.mutate({ text, mode, sender })} />
+      <InputCard pending={m.isPending} onSubmit={(text, mode, sender) => {
+        setLast({ text, mode, sender });
+        m.mutate({ text, mode, sender });
+      }} />
       {m.isPending ? (
         <ResultSkeleton />
       ) : result ? (
         <motion.div key={result.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="grid items-start gap-6 lg:grid-cols-2">
           <div className="min-w-0 space-y-6">
-            <VerdictCard r={result} />
+            <PageNotice r={result} pending={m.isPending} onAnalyseAnyway={() => last && m.mutate({ ...last, asMessage: true })} />
+            {!(result.page_detected && !result.page_detected.message_analyzed) && <VerdictCard r={result} />}
             <TranslationPanel r={result} />
             <TamilNotice r={result} />
             <EvidenceList r={result} />

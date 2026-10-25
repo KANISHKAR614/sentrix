@@ -26,6 +26,8 @@ import {
   Type,
   UserX,
   type LucideIcon,
+  MessageCircle,
+  Store,
 } from "lucide-react";
 import { useEffect } from "react";
 import { SectionCard, VERDICT_STYLE, VerdictBadge, pct } from "@/components/app/common";
@@ -61,6 +63,8 @@ export const EVIDENCE_ICON: Record<string, LucideIcon> = {
   brand_mismatch: Link2Off,
   sender_dlt: BadgeCheck,
   sender_mobile: UserX,
+  whatsapp_chat: MessageCircle,
+  whatsapp_claim: UserX,
 };
 
 const fmtPts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -78,6 +82,9 @@ function ScoreBreakdownList({ r }: { r: AnalyzeResult }) {
       case "brand_mismatch": return t("sb_brand_mismatch", { brand: p.brand ?? "", domain: p.domain ?? "" });
       case "sender_dlt": return t("sb_sender_dlt", { sender: p.sender ?? "" });
       case "sender_mobile": return t("sb_sender_mobile", { category: categoryText(t, p.category ?? "") });
+      case "shortener_floor": return t("sb_shortener_floor");
+      case "shortener_word": return t("sb_shortener_word");
+      case "whatsapp_claim": return t("sb_whatsapp_claim");
     }
   };
   return (
@@ -85,7 +92,7 @@ function ScoreBreakdownList({ r }: { r: AnalyzeResult }) {
       <div className="text-xs font-medium text-muted-foreground">{t("sb_title")}</div>
       <dl className="mt-2 space-y-1">
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="min-w-0">{t(b.base_source === "url" ? "sb_base_url" : "sb_base_message")}</dt>
+          <dt className="min-w-0">{t(b.base_source === "shortener" ? "sb_base_shortener" : b.base_source === "url" ? "sb_base_url" : "sb_base_message")}</dt>
           <dd className="shrink-0 font-medium tabular-nums">{fmtPts(Math.round(b.base * 1000) / 10)}</dd>
         </div>
         {b.adjustments.map((a) => (
@@ -342,5 +349,35 @@ export function UrlBreakdown({ r }: { r: AnalyzeResult }) {
         </ul>
       )}
     </SectionCard>
+  );
+}
+
+/** Fix A: the text is a copied web / shopping page, so no message verdict is shown unless the user insists. */
+export function PageNotice({ r, onAnalyseAnyway, pending }: { r: AnalyzeResult; onAnalyseAnyway: () => void; pending: boolean }) {
+  const { t } = useLang();
+  const pd = r.page_detected;
+  if (!pd) return null;
+  if (pd.message_analyzed) {
+    return (
+      <p role="note" className="flex gap-2 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm">
+        <Store className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
+        {t("page_low")}
+      </p>
+    );
+  }
+  return (
+    <section className="rounded-2xl border border-warn/40 bg-card p-5 shadow-soft sm:p-6" aria-live="polite">
+      <div className="flex items-start gap-3">
+        <Store className="mt-1 h-6 w-6 shrink-0 text-warn" aria-hidden />
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold tracking-tight">{t("page_title")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("page_body")}</p>
+          <button type="button" onClick={onAnalyseAnyway} disabled={pending}
+            className="mt-4 inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50">
+            {t("page_anyway")}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -20,6 +20,7 @@ class AnalyzeRequest(BaseModel):
     type: Literal["auto", "message", "url"] = "auto"
     sender: Optional[str] = Field(None, max_length=40, description="optional sender as shown on the phone, e.g. "
                                   "AX-HDFCBK (DLT header) or +91 98765 43210; evidence, not proof")
+    as_message: bool = Field(False, description="analyse as a message even when the text looks like a copied web page")
 
     model_config = ConfigDict(json_schema_extra={"examples": [
         {"text": "URGENT: your KYC expires today. Update at http://secure-kyc-update.example/verify", "type": "auto"},
@@ -58,6 +59,8 @@ class UrlResult(BaseModel):
     domain: str
     probability: float
     features: dict[str, int]
+    shortener: bool = Field(False, description="on the editable shortener list: destination hidden, model score ignored")
+    chat_link: bool = Field(False, description="a WhatsApp chat link such as wa.me")
     evidence: list[Evidence] = []
 
 
@@ -90,7 +93,8 @@ class Report(BaseModel):
 
 
 class ScoreAdjustment(BaseModel):
-    kind: Literal["url_risk", "official_link", "brand_mismatch", "sender_dlt", "sender_mobile"]
+    kind: Literal["url_risk", "official_link", "brand_mismatch", "sender_dlt", "sender_mobile",
+                  "shortener_floor", "shortener_word", "whatsapp_claim"]
     points: float
     params: dict[str, str] = {}
 
@@ -98,10 +102,17 @@ class ScoreAdjustment(BaseModel):
 class ScoreBreakdown(BaseModel):
     rule: Literal["combined"] = "combined"
     base: float = Field(description="message probability (or URL probability for a URL-only input), 0-1")
-    base_source: Literal["message", "url"]
+    base_source: Literal["message", "url", "shortener"]
     adjustments: list[ScoreAdjustment] = []
     final: float
     clipped: bool = False
+
+
+class PageDetected(BaseModel):
+    kind: Literal["shopping_page"]
+    score: int
+    cues: list[str]
+    message_analyzed: bool = Field(description="false: no message verdict was computed (re-send with as_message=true)")
 
 
 class AnalyzeResponse(BaseModel):
@@ -138,6 +149,7 @@ class AnalyzeResponse(BaseModel):
     translator: Optional[str] = None
     # Phase 3B (defaults keep older saved results valid)
     score_breakdown: Optional[ScoreBreakdown] = None
+    page_detected: Optional[PageDetected] = Field(None, description="the text looks like a copied web / shopping page")
     sender_type: Optional[Literal["dlt", "mobile", "other"]] = None
     brands: list[str] = []
 

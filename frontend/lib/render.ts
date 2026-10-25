@@ -8,7 +8,7 @@ import { isLang } from "@/lib/locales";
 type T = (key: TKey, vars?: Record<string, string | number>) => string;
 
 // order in which reasons appear in the verdict sentence (same as REASON_PRIORITY in the backend)
-const REASON_PRIORITY = ["brand_mismatch", "sender_mobile", "urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
+const REASON_PRIORITY = ["brand_mismatch", "whatsapp_claim", "sender_mobile", "urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
   "url_shortener", "url_suspicious_word", "url_suspicious_tld", "phone", "model_terms"];
 
 const evKey = (kind: string, part: "label" | "reason" | "detail"): TKey | null => {
@@ -24,6 +24,7 @@ const NAMED_TERMS: Record<string, string[]> = {
   brand_mismatch: ["brand", "domain"],
   sender_dlt: ["sender"],
   sender_mobile: ["sender", "category"],
+  whatsapp_claim: ["who"],
 };
 /** evidence that speaks FOR legitimacy (shown in green, never a reason for a scam verdict) */
 export const LEGIT_KINDS = new Set(["official_link", "sender_dlt"]);
@@ -44,6 +45,7 @@ export function evidenceDetail(t: T, e: Evidence, r?: AnalyzeResult): string {
   if (named) {
     const vars = Object.fromEntries(named.map((name, i) => [name, e.terms[i] ?? ""]));
     if (vars.category) vars.category = categoryText(t, vars.category);
+    if (vars.who) vars.who = categoryText(t, vars.who);
     return t(k, vars);
   }
   const terms = NUMERIC_TERMS.has(e.kind) ? (e.terms[0] ?? "") : quote(e.terms);

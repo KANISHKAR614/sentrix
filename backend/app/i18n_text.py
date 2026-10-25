@@ -29,11 +29,11 @@ NO_REASONS = {"en": "model score only", "ta": "மாதிரி மதிப�
 
 PROBABILITY_RULE = {
     "en": "Score = message probability plus fixed adjustments: risky non-official link up to +40, official brand link −25, "
-          "brand/link mismatch +30, DLT business sender −10, personal number claiming to be a bank/telecom/government +20; "
-          "clipped to 0–100. ≥70% = Likely scam, 40–70% = Suspicious, <40% = Likely safe.",
+          "brand/link mismatch +30, DLT business sender −10, personal number claiming to be a bank/telecom/government +20, "
+          "shortened link at least 50, bank/brand claim with a WhatsApp number +25; clipped to 0–100. ≥70% = Likely scam, 40–70% = Suspicious, <40% = Likely safe.",
     "ta": "மதிப்பெண் = செய்தி நிகழ்தகவு மற்றும் நிலையான சரிசெய்தல்கள்: அதிகாரப்பூர்வமற்ற ஆபத்தான இணைப்பு அதிகபட்சம் +40, "
           "அதிகாரப்பூர்வ பிராண்ட் இணைப்பு −25, பிராண்ட்/இணைப்பு பொருந்தாமை +30, DLT வணிக அனுப்புநர் −10, வங்கி/தொலைத்தொடர்பு/அரசு "
-          "எனக் கூறும் தனிப்பட்ட எண் +20; 0–100 வரம்பில். ≥70% = மோசடி எச்சரிக்கை, 40–70% = சந்தேகமானது, <40% = பாதுகாப்பானது.",
+          "எனக் கூறும் தனிப்பட்ட எண் +20, சுருக்கப்பட்ட இணைப்பு குறைந்தது 50, வங்கி/பிராண்ட் எனக் கூறி வாட்ஸ்அப் எண் +25; 0–100 வரம்பில். ≥70% = மோசடி எச்சரிக்கை, 40–70% = சந்தேகமானது, <40% = பாதுகாப்பானது.",
 }
 
 TAMIL_LIMITED = {
@@ -169,14 +169,26 @@ EVIDENCE.update({
         "detail_en": "Claims to be a {category} but was sent from a personal mobile number ({sender})",
         "detail_ta": "{category} எனக் கூறுகிறது, ஆனால் தனிப்பட்ட மொபைல் எண்ணிலிருந்து ({sender}) அனுப்பப்பட்டது"},
 })
+EVIDENCE.update({
+    "whatsapp_chat": {
+        "label_en": "WhatsApp chat link", "label_ta": "வாட்ஸ்அப் அரட்டை இணைப்பு",
+        "reason_en": "WhatsApp chat link", "reason_ta": "வாட்ஸ்அப் அரட்டை இணைப்பு",
+        "detail_en": "Opens a WhatsApp chat with a number: {terms}",
+        "detail_ta": "ஒரு எண்ணுடன் வாட்ஸ்அப் அரட்டையைத் திறக்கிறது: {terms}"},
+    "whatsapp_claim": {
+        "label_en": "Asks you to message a WhatsApp number", "label_ta": "வாட்ஸ்அப் எண்ணுக்கு செய்தி அனுப்பச் சொல்கிறது",
+        "reason_en": "asks to message a WhatsApp number", "reason_ta": "வாட்ஸ்அப் எண்ணுக்கு செய்தி அனுப்பச் சொல்கிறது",
+        "detail_en": "Claims to be {who} but asks you to message a WhatsApp number",
+        "detail_ta": "{who} எனக் கூறுகிறது, ஆனால் வாட்ஸ்அப் எண்ணுக்கு செய்தி அனுப்பச் சொல்கிறது"},
+})
 CATEGORY = {"bank": {"en": "bank", "ta": "வங்கி"}, "telecom": {"en": "telecom operator", "ta": "தொலைத்தொடர்பு நிறுவனம்"},
             "government": {"en": "government office", "ta": "அரசு அலுவலகம்"}}
 # kinds whose terms are named values rather than quoted words
 NAMED_TERMS = {"official_link": ("brand", "domain"), "brand_mismatch": ("brand", "domain"),
-               "sender_dlt": ("sender",), "sender_mobile": ("sender", "category")}
+               "sender_dlt": ("sender",), "sender_mobile": ("sender", "category"), "whatsapp_claim": ("who",)}
 
 # order in which reasons appear in the verdict sentence (legitimacy evidence – official_link, sender_dlt – is never a reason)
-REASON_PRIORITY = ["brand_mismatch", "sender_mobile", "urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
+REASON_PRIORITY = ["brand_mismatch", "whatsapp_claim", "sender_mobile", "urgency", "credentials", "threat", "money", "delivery", "job", "url_model", "url_ip",
                    "url_shortener", "url_suspicious_word", "url_suspicious_tld", "phone", "model_terms"]
 
 GRAPH = {
@@ -272,8 +284,9 @@ def evidence_text(kind: str, terms, url: str = "") -> dict[str, str]:
     named = {lang: dict(zip(NAMED_TERMS.get(kind, ()), terms if isinstance(terms, list) else [terms]))
              for lang in ("en", "ta")}
     for lang in ("en", "ta"):
-        if "category" in named[lang]:
-            named[lang]["category"] = CATEGORY.get(named[lang]["category"], {}).get(lang, named[lang]["category"])
+        for k in ("category", "who"):
+            if k in named[lang]:
+                named[lang][k] = CATEGORY.get(named[lang][k], {}).get(lang, named[lang][k])
     return {
         "label_en": t["label_en"], "label_ta": t["label_ta"],
         "detail_en": t["detail_en"].format(terms=filled, url=url, **named["en"]),

@@ -207,6 +207,9 @@ decided the verdict and a safe official link could never lower it. Now the score
 | A brand is named but a link goes elsewhere (incl. look-alikes such as `jio.com.verify-now.xyz`) | +30 |
 | Sender is an Indian DLT business header (e.g. `AX-HDFCBK`) | -10 |
 | Sender is a personal mobile number claiming to be a bank / telecom / government | +20 |
+| A link is on the shortener list (`backend/data/shorteners.json`): its URL-model score is ignored and the total is at least | 50 |
+| …and the shortened link itself contains a suspicious word (`kyc`, `login` …) | +25 |
+| A bank / telecom / government / brand is claimed and the message links to a `wa.me` WhatsApp number | +25 |
 
 Verdict thresholds are unchanged (≥70% likely scam, 40–70% suspicious, <40% likely safe); the weights were fixed
 before measuring and were not changed after seeing results.
@@ -320,6 +323,24 @@ before measuring and were not changed after seeing results.
   (`text,label,source,notes`, label 0; see `data/INDIAN_HAM_README.txt`; never invented rows), then run
   `python ml/evaluate_pipeline.py --set indian_ham --all-stages`. `/metrics` shows the false-positive rate before and
   after with the row count, and flags a file under 50 rows as too small to be reliable.
+
+### 8d. Shortened links, WhatsApp links and copied web pages (Fix A / Fix B, 2026-10-25)
+
+* **Shortened links** – in the URL training data 1,165 shortener links are phishing and only 18 are legitimate
+  (`bit.ly` appears 818 times, all phishing), so the model learned "shortener = phishing" from how the data was
+  collected and cannot judge a hidden destination. Links on the editable list are therefore shown as "real destination
+  hidden", their model score is ignored, and a shortener alone gives *Suspicious* (50%). A suspicious word in the link,
+  message red flags or a brand mismatch can still reach *Likely scam*. Nothing is fetched or expanded. No message in the
+  English or Hindi test sets contains a shortener link, so the reported metrics do not change; the rule is checked by
+  unit tests only. Brand-owned short links (`amzn.to`, `youtu.be`) are not shorteners: they are on the official-domain list.
+* **`wa.me`** – evidence "Opens a WhatsApp chat with a number"; a red flag (+25) when the message claims to be a
+  bank / telecom / government office / known brand and asks you to message that number.
+* **Copied web / shopping pages** – text that is page furniture ("Add to cart", "Sold by", ratings, tab bars) is not a
+  message. `backend/app/pagedetect.py` (cues in `backend/data/page_cues.json`) needs at least 4 distinct cue kinds and a
+  weight of 8, and never flags text that asks for credentials or threatens. It flagged 0 of 9,155 training messages,
+  1,831 English test messages, 1,164 Hindi test messages and 1 Indian genuine message. Detection on real pages has only
+  been tried on two pages written by hand; put real screenshots in `backend/data/real_pages/` (git-ignored) to test more.
+  The API returns `page_detected` and skips the message verdict unless `as_message` is sent.
 
 ---
 

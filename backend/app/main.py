@@ -158,7 +158,7 @@ def health():
 @limiter.limit(RATE)
 def analyze_endpoint(request: Request, body: AnalyzeRequest):
     """Score a message or URL. `auto` uses the URL lane when the whole input is one URL, otherwise the
-    message lane plus the URL lane for every URL in the text. Final probability = max(message, URLs).
+    message lane plus the URL lane for every URL in the text. Final score = the transparent combined score (see README).
     Tamil, Kannada, Hindi, Malayalam and Telugu messages are translated to English first (translate-then-analyse);
     without a translator they get a 503 TRANSLATION_UNAVAILABLE instead of an English-model score
     (Tamil keeps its keyword-rule mode)."""
@@ -169,7 +169,7 @@ def analyze_endpoint(request: Request, body: AnalyzeRequest):
         raise ApiError(400, "INPUT_TOO_LONG")
     if body.type == "url" and any(c.isspace() for c in text):
         raise ApiError(400, "INVALID_URL")
-    return analyze(_models(), text, body.type, translator=STATE["translator"], sender=body.sender)
+    return analyze(_models(), text, body.type, translator=STATE["translator"], sender=body.sender, as_message=body.as_message)
 
 
 @app.post("/api/export/obsidian", tags=["export"], response_class=Response,
