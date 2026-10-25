@@ -27,6 +27,18 @@ backend/models/*.stale.jsonl
 hf_cache/
 huggingface/
 
+# ---- large model files anywhere, and training checkpoints
+*.joblib
+*.pkl
+*.bin
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+checkpoints/
+*.checkpoint.jsonl
+
 # ---- logs, pids, checkpoints
 *.log
 *.pid
