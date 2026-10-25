@@ -373,6 +373,17 @@ lesser-known or house brands count **0** on their own: all are normal on Indian 
   "checked on" date (2026-10-25). Branded shoes, clothing and appliances could not be verified without scraping and are
   left out; the categories only recognise what is sold. A second source, `data/brand_price_stats.json` (Phase 6B),
   is read automatically when present.
+* **Brand price statistics (Phase 6B)** – `python ml/build_price_stats.py` turns three public Kaggle datasets (download
+  them into `backend/data/kaggle_prices/`, git-ignored) into `data/brand_price_stats.json` (copy shipped as
+  `app/brand_price_stats.default.json`; aggregates only): for each (well-known brand, category) with ≥ 30 listings the
+  count, median and 10th percentile of selling prices ("genuine low"). Myntra Products Dataset (CC0, May 2023: shoes,
+  slides, clothing, bags, watches, sunglasses, perfume), Amazon India Products 2023 (ODC-By: laptops, TVs, home and
+  kitchen appliances only, because its titles are machine-translated to Hindi and full of third-party accessories named
+  after the brand), Flipkart Shoes Dataset (MIT, 2025: newer cross-check, currently under 30 rows per brand). Rows
+  whose 10th percentile is under 15% of the median are dropped as contaminated. 78 rows (e.g. Puma shoes ₹2,199, Nike
+  shoes ₹2,197, Puma slides ₹499). An offer under half of the genuine low is flagged (+45), under 10% is impossible
+  (+60, at least *Likely fake offer*); hand-verified products take priority. Prices are from 2023, so the floors are
+  cautious. `notebooks/price_stats.ipynb` shows the build with price-distribution charts per brand.
 * **Prices from OCR** – ₹ is often read as F, £, €, $, * or a leading 2 ("₹299" → "2299"); with an MRP and "% off" the
   consistent pair wins, otherwise the price is reported unclear and not compared.
 * **OCR** – a second pass on an inverted, high-contrast copy reads white text on coloured buttons.

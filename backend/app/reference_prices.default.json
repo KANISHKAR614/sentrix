@@ -39,7 +39,25 @@
     "Nintendo",
     "Gucci",
     "Louis Vuitton",
-    "Coach"
+    "Coach",
+    "U.S. Polo Assn.",
+    "Jack & Jones",
+    "Woodland",
+    "Crocs",
+    "Fila",
+    "Under Armour",
+    "Wildcraft",
+    "American Tourister",
+    "Samsonite",
+    "Prestige",
+    "Havells",
+    "Bajaj",
+    "Bata",
+    "Fastrack",
+    "Lacoste",
+    "Hush Puppies",
+    "Clarks",
+    "Superdry"
   ],
   "products": [
     {
@@ -252,7 +270,8 @@
       "name": "Smartwatch / watch",
       "keywords": [
         "smart\\s*watch",
-        "\\bwatch\\b"
+        "fitness band",
+        "smartband"
       ]
     },
     {
@@ -280,8 +299,8 @@
         "sneakers?",
         "running shoe",
         "sports shoe",
-        "slides?",
-        "sandals?"
+        "trainers?",
+        "boots?"
       ]
     },
     {
@@ -352,6 +371,35 @@
         "\\bac\\b",
         "air conditioner",
         "cooler"
+      ]
+    },
+    {
+      "id": "slides_sandals",
+      "name": "Slides / sandals / flip-flops",
+      "keywords": [
+        "slides?",
+        "flip[\\s-]?flops?",
+        "sandals?",
+        "slippers?",
+        "floaters?"
+      ]
+    },
+    {
+      "id": "watch",
+      "name": "Watch",
+      "keywords": [
+        "\\bwatch(?:es)?\\b",
+        "chronograph",
+        "analogue",
+        "analog"
+      ]
+    },
+    {
+      "id": "sunglasses",
+      "name": "Sunglasses",
+      "keywords": [
+        "sunglasses",
+        "aviators?"
       ]
     }
   ]

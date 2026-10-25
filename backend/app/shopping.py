@@ -191,6 +191,11 @@ def reference_data() -> dict:
 
 
 @lru_cache(maxsize=1)
+def brand_stats() -> dict | None:
+    return _load_json("brand_price_stats.json")
+
+
+@lru_cache(maxsize=1)
 def marketplace_ids() -> frozenset[str]:
     d = _load_json("official_domains.json") or {"brands": []}
     return frozenset(b["id"] for b in d["brands"] if b.get("marketplace"))
@@ -206,8 +211,8 @@ def find_brand(text: str) -> str | None:
 
 
 def find_category(text: str) -> str | None:
-    hits = [(m.start(), c["id"]) for c in reference_data()["categories"] if (m := c["_rx"].search(text))]
-    return min(hits)[1] if hits else None
+    hits = [(m.start(), i, c["id"]) for i, c in enumerate(reference_data()["categories"]) if (m := c["_rx"].search(text))]
+    return min(hits)[2] if hits else None
 
 
 class HandVerifiedSource:
@@ -227,14 +232,16 @@ class BrandStatsSource:
     kind = "brand_stats"
 
     def lookup(self, text: str, brand: str | None, category: str | None) -> dict | None:
-        stats = _load_json("brand_price_stats.json")
+        stats = brand_stats()
         if not stats or not brand or not category:
             return None
         row = next((r for r in stats.get("rows", []) if r["brand"].lower() == brand.lower()
                     and r["category"] == category), None)
         if not row:
             return None
-        return {"kind": self.kind, "label": f"{row['brand']} {category}", "brand": row["brand"], "category": category,
+        names = {c["id"]: c["name"] for c in reference_data()["categories"]}
+        label = f"{row['brand']} {names.get(category, category).split(' / ')[0].lower()}"
+        return {"kind": self.kind, "label": label, "brand": row["brand"], "category": category,
                 "genuine_low": row["genuine_low"], "source": row["source"], "checked_on": row["checked_on"]}
 
 
