@@ -32,6 +32,8 @@ LANG_MARGIN = 3.0             # a non-English pack must beat English by this man
 LOW_CONFIDENCE = 70.0         # below this the UI warns that text may be misread
 CALL_TIMEOUT = 30             # seconds per tesseract call
 MAX_PARALLEL = 2              # OCR jobs at the same time (each tesseract runs single-threaded)
+SECOND_PASS_CONF = 70.0       # inverted-pass words kept only when read at least this confidently
+WEAK_WORD = 50.0              # first-pass words below this may be replaced by a confident inverted-pass word
 SLOT_WAIT = 8.0               # seconds a request waits for a free slot before "busy"
 
 PACK = {"en": "eng", "ta": "tam", "kn": "kan", "hi": "hin", "ml": "mal", "te": "tel"}
@@ -252,6 +254,49 @@ def recover_links(words: list[Word], english: list[Word]) -> list[Word]:
     return out
 
 
+def high_contrast_inverse(im: Image.Image) -> Image.Image:
+    """Inverted, auto-contrasted copy: white text on coloured buttons ("Add to Bag", sale banners) becomes dark
+    text on a light background, which Tesseract reads far better than the normal pass does."""
+    return ImageOps.autocontrast(ImageOps.invert(im), cutoff=2)
+
+
+def merge_second_pass(words: list[Word], extra: list[Word]) -> list[Word]:
+    """Add confidently read words of the inverted pass where the first pass read nothing. A word on the same visual
+    line as first-pass words joins that line (in left-to-right order); others form new lines in top-to-bottom place.
+    Solid first-pass words are never changed, so clear message screenshots read as before."""
+    def solid(w: Word) -> bool:  # a real first-pass word: read confidently and at least two letters or digits
+        return w.conf >= WEAK_WORD and sum(c.isalnum() for c in w.text) >= 2
+
+    def overlaps(a: Word, b: Word) -> bool:
+        return _share_inside(a, b) > 0.2 or _share_inside(b, a) > 0.2
+
+    add = [e for e in extra if e.conf >= SECOND_PASS_CONF and len(e.text) > 1
+           and not any(overlaps(e, w) for w in words if solid(w))]
+    if not add:
+        return words
+    # weak first-pass words (photo texture or a column of stray marks read as letters) give way to a confident word
+    words = [w for w in words if solid(w) or not any(overlaps(w, e) for e in add)]
+    lines: list[list[Word]] = []
+    for w in words:
+        if lines and (lines[-1][0].block, lines[-1][0].par, lines[-1][0].line) == (w.block, w.par, w.line):
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    new_key = 100_000
+    for e in sorted(add, key=lambda e: (e.top, e.left)):
+        mid = e.top + e.height / 2
+        line = next((ln for ln in lines if min(w.top for w in ln) <= mid <= max(w.top + w.height for w in ln)), None)
+        if line is not None:
+            k = line[0]
+            line.append(Word(e.text, e.conf, k.block, k.par, k.line, e.left, e.top, e.width, e.height))
+            line.sort(key=lambda w: w.left)
+            continue
+        new_key += 1
+        pos = sum(1 for ln in lines if min(w.top for w in ln) < e.top)
+        lines.insert(pos, [Word(e.text, e.conf, new_key, 0, 0, e.left, e.top, e.width, e.height)])
+    return [w for ln in lines for w in ln]
+
+
 def confidence(words: list[Word]) -> float | None:
     """Mean word confidence weighted by word length (long garbled words count more than stray marks)."""
     total = sum(len(w.text) for w in words)
@@ -316,6 +361,9 @@ def ocr_image(im: Image.Image, ui_lang: str = "en") -> OcrResult:
     lang, words, conf = best
     if best is not base and base[1]:
         words = recover_links(words, base[1])   # the reported confidence stays that of the pass that was read
+    # second pass (English, sparse text) on an inverted high-contrast copy for text on coloured buttons and banners
+    extra = parse_tsv(_run(["-l", "eng", "--psm", "11", "tsv"], to_png(high_contrast_inverse(pre))))
+    words = merge_second_pass(words, extra)
     return OcrResult(render_text(words), conf, lang, rotated, len(words), warns)
 
 
