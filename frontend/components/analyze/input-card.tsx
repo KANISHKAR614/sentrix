@@ -152,6 +152,17 @@ export function InputCard({
 
   // only shown, never used to change the interface language
   const detected = mode !== "url" && !filePending && text.trim() ? detectScript(text) : null;
+  // the server does not report its progress: a non-English message is translated first, which takes the first seconds
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => setSlow(true), 3500);
+    return () => {
+      clearTimeout(id);
+      setSlow(false);
+    };
+  }, [pending]);
+  const stage: TKey = detected && detected !== "en" && !slow ? "prog_translating" : "prog_checking";
 
   // Ctrl+V with an image on the clipboard = a screenshot (a normal text paste is left alone)
   const { pick } = ex;
@@ -343,7 +354,7 @@ export function InputCard({
           <Button type="submit" className="h-auto min-h-11 min-w-40 whitespace-normal rounded-xl px-6 py-2 text-base"
             disabled={pending || !hasInput || filePending || unreadable}>
             {pending ? <Loader2 className="animate-spin" /> : shop ? <ShoppingBag /> : <ScanSearch />}
-            {pending ? t("analyzing") : t(shop ? "check_offer_btn" : "analyze_btn")}
+            {pending ? t(stage) : t(shop ? "check_offer_btn" : "analyze_btn")}
           </Button>
         </div>
       </div>

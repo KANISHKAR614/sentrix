@@ -167,7 +167,7 @@ export function ExtractPanel({ kind, ex, onFile, textField, error, idPrefix = "s
     return (
       <div className="mt-4 space-y-3" aria-busy="true" role="status">
         <Skeleton className="h-32 rounded-xl" />
-        <p className="text-sm text-muted-foreground">{t("ex_reading")}</p>
+        <p className="text-sm text-muted-foreground">{t(kind === "screenshot" ? "prog_reading_shot" : "ex_reading")}</p>
       </div>
     );
 

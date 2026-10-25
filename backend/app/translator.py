@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+from collections import OrderedDict
 from typing import Protocol
 
 MODEL_NAME = "ai4bharat/indictrans2-indic-en-dist-200M"
@@ -19,6 +20,7 @@ FLORES = {"ta": "tam_Taml", "kn": "kan_Knda", "hi": "hin_Deva", "ml": "mal_Mlym"
 TARGET = "eng_Latn"
 BATCH = 8
 MAX_TOKENS = 256
+MEMO_SIZE = 256  # recent translations kept in memory (LRU), so a repeated message costs nothing
 # generation settings; part of the translation fingerprint, so changing them invalidates cached translations
 GEN_KWARGS = dict(min_length=0, max_length=MAX_TOKENS, num_beams=5, num_return_sequences=1)
 _SENTENCE_END = re.compile(r"(?<=[.!?।॥])\s+|\n+")
@@ -51,6 +53,8 @@ class IndicTrans2Translator:
         self.use_cache = _install_legacy_cache_shim(self.model)
         self.processor = IndicProcessor(inference=True)
         self._lock = threading.Lock()  # one generate() at a time; torch already uses every core
+        self._memo: OrderedDict[tuple[str, str], str] = OrderedDict()
+        self._memo_lock = threading.Lock()
 
     @property
     def fingerprint(self) -> dict:
@@ -65,7 +69,17 @@ class IndicTrans2Translator:
                 "indictranstoolkit": md.version("IndicTransToolkit")}
 
     def translate(self, text: str, lang: str) -> str:
-        return self.translate_many([text], lang)[0]
+        key = (lang, text)
+        with self._memo_lock:
+            if key in self._memo:
+                self._memo.move_to_end(key)
+                return self._memo[key]
+        out = self.translate_many([text], lang)[0]
+        with self._memo_lock:
+            self._memo[key] = out
+            while len(self._memo) > MEMO_SIZE:
+                self._memo.popitem(last=False)
+        return out
 
     def translate_many(self, texts: list[str], lang: str, batch: int = BATCH) -> list[str]:
         """Translate several messages at once: sentences from all of them are length-sorted and batched,
@@ -165,7 +179,12 @@ class TranslatorService:
     def _load(self) -> None:
         print(f"[SENTRIX] translator: loading {MODEL_NAME} (first run downloads ~0.9 GB) ...")
         try:
-            self.translator = IndicTrans2Translator()
+            loaded = IndicTrans2Translator()
+            try:  # one throw-away translation, so the first real request does not pay for the start-up work
+                loaded.translate_many(["नमस्ते"], "hi")
+            except Exception:
+                pass
+            self.translator = loaded
             self.status = "ready"
             print("[SENTRIX] translator: ready")
         except ImportError as e:

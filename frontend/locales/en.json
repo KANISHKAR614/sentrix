@@ -775,5 +775,8 @@
   "tip8_t": "Not sure? Check first",
   "tip8_d": "Paste it in SENTRIX, or ask someone you trust.",
   "safety_call": "Call 1930",
-  "safety_cta": "Check a message now"
+  "safety_cta": "Check a message now",
+  "prog_reading_shot": "Reading screenshot…",
+  "prog_translating": "Translating…",
+  "prog_checking": "Checking…"
 }

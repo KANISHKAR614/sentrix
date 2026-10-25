@@ -95,9 +95,14 @@ app = FastAPI(
                503: {"model": ErrorResponse}},
 )
 app.state.limiter = limiter
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-                   allow_origin_regex=r"http://[^/]+:3000",  # e.g. the WSL IP when opened from Windows
-                   allow_methods=["*"], allow_headers=["*"], expose_headers=["X-Process-Time", "Content-Disposition"])
+# Production: CORS_ORIGINS="https://your-app.vercel.app" (comma-separated) allows only those sites.
+# Without it (local development) localhost and the WSL IP on port 3000 are allowed.
+_cors_origins = [o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+_cors = ({"allow_origins": _cors_origins} if _cors_origins else
+         {"allow_origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+          "allow_origin_regex": r"http://[^/]+:3000"})  # e.g. the WSL IP when opened from Windows
+app.add_middleware(CORSMiddleware, **_cors, allow_methods=["*"], allow_headers=["*"],
+                   expose_headers=["X-Process-Time", "Content-Disposition"])
 
 
 @app.middleware("http")

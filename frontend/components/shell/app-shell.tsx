@@ -34,6 +34,7 @@ function NavItems({ shopping, collapsed, big, onNavigate }: { shopping: boolean;
         const link = (
           <Link
             href={item.href}
+            prefetch
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh">
-      <aside className={cn("sticky top-0 hidden h-svh shrink-0 flex-col border-r bg-sidebar p-3 transition-[width] duration-200 xl:flex", collapsed ? "w-[72px]" : "w-64")}>
+      <aside className={cn("sticky top-0 hidden h-svh shrink-0 flex-col border-r bg-sidebar p-3 xl:flex", collapsed ? "w-[72px]" : "w-64")}>
         <div className={cn("flex h-12 items-center", collapsed ? "justify-center" : "px-2")}>
           {collapsed ? <Link href="/" aria-label="SENTRIX"><LogoMark /></Link> : <Logo />}
         </div>

@@ -150,3 +150,20 @@ def test_translated_result_exports_and_health(client, translator):
     assert r.status_code == 200
     h = client.get("/api/health").json()
     assert h["translator"] == "ready" and h["translator_model"] == "fake-translator"
+
+
+def test_repeated_translation_is_served_from_the_lru_memo():
+    import threading
+    from collections import OrderedDict
+
+    from app.translator import MEMO_SIZE, IndicTrans2Translator
+
+    t = object.__new__(IndicTrans2Translator)  # skip the model load
+    t._memo, t._memo_lock = OrderedDict(), threading.Lock()
+    calls = []
+    t.translate_many = lambda texts, lang: calls.append(texts) or ["hello"]
+    assert t.translate("नमस्ते", "hi") == "hello" and t.translate("नमस्ते", "hi") == "hello"
+    assert len(calls) == 1
+    for i in range(MEMO_SIZE + 5):
+        t.translate(f"text {i}", "hi")
+    assert len(t._memo) == MEMO_SIZE
