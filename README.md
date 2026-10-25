@@ -336,10 +336,12 @@ before measuring and were not changed after seeing results.
 * **`wa.me`** – evidence "Opens a WhatsApp chat with a number"; a red flag (+25) when the message claims to be a
   bank / telecom / government office / known brand and asks you to message that number.
 * **Copied web / shopping pages** – text that is page furniture ("Add to cart", "Sold by", ratings, tab bars) is not a
-  message. `backend/app/pagedetect.py` (cues in `backend/data/page_cues.json`) needs at least 4 distinct cue kinds and a
-  weight of 8, and never flags text that asks for credentials or threatens. It flagged 0 of 9,155 training messages,
-  1,831 English test messages, 1,164 Hindi test messages and 1 Indian genuine message. Detection on real pages has only
-  been tried on two pages written by hand; put real screenshots in `backend/data/real_pages/` (git-ignored) to test more.
+  message. `backend/app/pagedetect.py` (cues in `backend/data/page_cues.json`) needs at least 3 distinct cue kinds and a
+  weight of 6, and never flags text that asks for credentials or threatens. It flagged 0 of 9,155 training messages,
+  1,831 English test messages, 1,164 Hindi test messages and 1 Indian genuine message (closest: 2 kinds). On 5 real
+  phone screenshots (Amazon ×2, Flipkart, Meesho, Myntra; `backend/data/real_pages/`, git-ignored) it detects the 2
+  Amazon ones; the cues were added after looking at these 5, so this is not an independent test. The other 3 fail
+  because OCR reads too little of them (white text on coloured buttons, product photos).
   The API returns `page_detected` and skips the message verdict unless `as_message` is sent.
 
 ---
