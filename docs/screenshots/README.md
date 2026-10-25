@@ -33,3 +33,8 @@ Lighthouse 12.8 scores (Performance / Accessibility / Best practices / SEO), mob
 | /metrics | 72 | 100 | 100 | 100 |
 
 The desktop preset scores Performance 96–100 on /, /analyze, /languages and /metrics. Measured largest-paint times are 0.15–0.6 s. The lower mobile scores are Lighthouse's simulated estimate on a slow phone, and they are driven by the JavaScript bundle size.
+
+## Welcome page + sidebar layout
+
+* `layout-before/` — the previous layout: analyser on the home page, top navigation.
+* `layout-after/` — welcome page, safety tips, sidebar (expanded and collapsed) and mobile drawer, English and Tamil, at 375 and 1440 px (dark). Quick check only; the full width, theme and language matrix was not repeated for this change.

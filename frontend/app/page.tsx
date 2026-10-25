@@ -1,5 +1,5 @@
-import { Home } from "@/components/home/home";
+import { Welcome } from "@/components/home/welcome";
 
 export default function Page() {
-  return <Home />;
+  return <Welcome />;
 }
