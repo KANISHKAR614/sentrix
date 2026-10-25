@@ -35,7 +35,6 @@ import { SectionCard, VERDICT_STYLE, VerdictBadge, pct } from "@/components/app/
 import { useLang } from "@/components/lang";
 import type { AnalyzeResult, Evidence, UrlResult } from "@/lib/api";
 import type { TKey } from "@/lib/i18n";
-import { FeedbackDialog } from "@/components/analyze/feedback-dialog";
 import type { ScoreAdjustment } from "@/lib/api";
 import { LEGIT_KINDS, categoryText, evidenceDetail, evidenceLabel, explanation } from "@/lib/render";
 import { cn } from "@/lib/utils";
@@ -178,9 +177,6 @@ export function VerdictCard({ r }: { r: AnalyzeResult }) {
               <b className="font-medium">{t("scoring_rule")}:</b> {t("prob_rule")}
             </span>
           </p>
-          <div className="mt-2 flex justify-end">
-            <FeedbackDialog r={r} />
-          </div>
         </div>
       </div>
     </section>

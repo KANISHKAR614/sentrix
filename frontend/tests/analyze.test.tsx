@@ -106,7 +106,7 @@ describe("Couldn't read the offer", () => {
     await userEvent.type(input("shopping"), "17:08 2 devices 89");
     await userEvent.click(submit("shopping"));
     expect(await screen.findByTestId("offer-unreadable")).toBeInTheDocument();
-    expect(screen.queryByText("No obvious red flags")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("shopping-card")).not.toBeInTheDocument();
     // typed product + price are checked again, in front of the original text
     await userEvent.type(screen.getByRole("textbox", { name: /Product/ }), "Puma shoes");
     await userEvent.type(screen.getByRole("textbox", { name: /Price/ }), "549");
@@ -120,7 +120,7 @@ describe("Couldn't read the offer", () => {
     await view();
     await userEvent.type(input("shopping"), "Apple iPhone 17 sealed");
     await userEvent.click(submit("shopping"));
-    expect(await screen.findByText("No obvious red flags")).toBeInTheDocument();
+    expect(await screen.findByTestId("simple-headline")).toHaveTextContent("No warning signs found.");
     expect(screen.getByTestId("offer-fix")).toHaveTextContent("We couldn't read the price");
   });
 
@@ -131,7 +131,7 @@ describe("Couldn't read the offer", () => {
     await userEvent.type(input("shopping"), "Earbuds 82% off ₹400");
     await userEvent.click(submit("shopping"));
     expect(await screen.findByTestId("offer-fix")).toHaveTextContent("We couldn't tell what product this is");
-    expect(screen.getByText("No obvious red flags")).toBeInTheDocument();
+    expect(screen.getByTestId("simple-headline")).toHaveTextContent("No warning signs found.");
   });
 });
 

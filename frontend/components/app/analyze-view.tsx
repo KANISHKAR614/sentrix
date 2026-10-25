@@ -7,7 +7,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { type CheckKind, InputCard, type Mode, type Seed } from "@/components/analyze/input-card";
+import { FeedbackDialog } from "@/components/analyze/feedback-dialog";
 import { ReportCard } from "@/components/analyze/report-card";
+import { SimpleCard } from "@/components/analyze/simple-card";
 import { EvidenceList, PageNotice, TamilNotice, TranslationPanel, UrlBreakdown, VerdictCard } from "@/components/analyze/result-panels";
 import { ShoppingOutcome } from "@/components/analyze/shopping-card";
 import { ThreatGraph } from "@/components/analyze/threat-graph";
@@ -16,7 +18,9 @@ import { useLang } from "@/components/lang";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, type AnalyzeResult, type ShoppingResult, analyze, shoppingCheck } from "@/lib/api";
 import { type HistoryItem, clearOpenItem, isShoppingItem, peekOpenItem, saveToHistory, shoppingItem } from "@/lib/history";
+import type { TKey } from "@/lib/i18n";
 import { apiErrorText } from "@/lib/render";
+import { simpleMessage } from "@/lib/simple";
 import { cn } from "@/lib/utils";
 
 function ResultSkeleton() {
@@ -57,6 +61,33 @@ function useApiError() {
       else toast.error(t("err_network"));
     },
     [t, lang],
+  );
+}
+
+const MSG_TONE = { scam: "danger", suspicious: "warning", safe: "success" } as const;
+
+/** the plain-language card; everything shown before Phase 4 sits under "Show technical details" */
+function MessageSimple({ r }: { r: AnalyzeResult }) {
+  const { t } = useLang();
+  return (
+    <SimpleCard
+      testId="message-simple"
+      simple={simpleMessage(r)}
+      tone={MSG_TONE[r.verdict]}
+      note={r.translated && r.detected_language ? (
+        <p className="text-sm text-muted-foreground">{t("simple_translated", { lang: t(`lang_name_${r.detected_language}` as TKey) })}</p>
+      ) : null}
+      footer={<div className="flex justify-end"><FeedbackDialog r={r} /></div>}
+      technical={
+        <>
+          <VerdictCard r={r} />
+          <TranslationPanel r={r} />
+          <TamilNotice r={r} />
+          <EvidenceList r={r} />
+          <UrlBreakdown r={r} />
+        </>
+      }
+    />
   );
 }
 
@@ -129,11 +160,14 @@ function MessagePanel({ active, seed, initial, onTextChange, otherText, onUseOth
             <div className="min-w-0 space-y-6">
               <PageNotice r={result} pending={m.isPending} onAnalyseAnyway={() => last && m.mutate({ ...last, asMessage: true })}
                 onCheckOffer={last ? () => onCheckOffer(last.text) : undefined} />
-              {!(result.page_detected && !result.page_detected.message_analyzed) && <VerdictCard r={result} />}
-              <TranslationPanel r={result} />
-              <TamilNotice r={result} />
-              <EvidenceList r={result} />
-              <UrlBreakdown r={result} />
+              {result.page_detected && !result.page_detected.message_analyzed ? (
+                <>
+                  <EvidenceList r={result} />
+                  <UrlBreakdown r={result} />
+                </>
+              ) : (
+                <MessageSimple r={result} />
+              )}
             </div>
             <div className="min-w-0 space-y-6">
               <ThreatGraph r={result} />
