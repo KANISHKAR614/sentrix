@@ -344,6 +344,41 @@ before measuring and were not changed after seeing results.
   because OCR reads too little of them (white text on coloured buttons, product photos).
   The API returns `page_detected` and skips the message verdict unless `as_message` is sent.
 
+### 8e. Shopping Scam Check (Phase 6 — prototype, rule-based, not yet evaluated)
+
+For people who see an ad (Instagram, Facebook, WhatsApp, unknown sites) selling something far below its real price.
+`POST /api/shopping-check` (`backend/app/shopping.py`) takes the offer text (OCR of a screenshot, pasted ad) and an
+optional shop link, and adds fixed points that were set before testing:
+
+| Check | Points |
+|---|---|
+| Well-known brand / listed product at < 30% of its genuine low price | +45 |
+| … at 30–60% | +25 |
+| UPI only, pay in advance, no Cash on Delivery | +15 each (max 30) |
+| Pay to a personal number or UPI ID | +20 |
+| "DM / WhatsApp to order", `wa.me` link | +15 |
+| Impossible brand price together with any payment red flag | +15 |
+| Urgency ("only 2 left", "today only") | +10 |
+| Shop link: URL model above 50%, look-alike brand domain, shortener, no HTTPS | up to +25 |
+| Every link on a verified official marketplace / brand domain | −30 |
+| Marketplace app visible in the screenshot, no link (screenshots can be faked) | −15 |
+
+≥ 60 *Likely fake offer*, 30–59 *Be careful*, < 30 *No obvious red flags*. Big "% off", countdown timers and cheap
+lesser-known or house brands count **0** on their own: all are normal on Indian marketplaces.
+
+* **Reference prices** – `backend/data/reference_prices.json` (editable; default in `app/`): 14 products plus an "any
+  iPhone" fallback, each the lowest new-unit price on the brand's own Indian store (Apple, Samsung) with source and
+  "checked on" date (2026-10-25). Branded shoes, clothing and appliances could not be verified without scraping and are
+  left out; the categories only recognise what is sold. A second source, `data/brand_price_stats.json` (Phase 6B),
+  is read automatically when present.
+* **Prices from OCR** – ₹ is often read as F, £, €, $, * or a leading 2 ("₹299" → "2299"); with an MRP and "% off" the
+  consistent pair wins, otherwise the price is reported unclear and not compared.
+* **OCR** – a second pass on an inverted, high-contrast copy reads white text on coloured buttons.
+* **Evaluation** – put REAL labelled screenshots in `backend/data/shopping_test/{fake,genuine}/` (git-ignored) and run
+  `python ml/evaluate_shopping.py`. Precision/recall appear once each class has 30 files; `/metrics` shows the counts
+  until then. Started with 5 genuine screenshots (all *No obvious red flags*), which the author saw before fixing the
+  weights, so they are not an independent test. Results are warnings, never proof; nothing is stored.
+
 ---
 
 ## 9. Implemented vs future scope

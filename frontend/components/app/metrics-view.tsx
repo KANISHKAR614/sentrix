@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Cpu, Database, FlaskConical, Grid3x3, Languages, Layers, RefreshCw, ServerOff, Target, Gauge } from "lucide-react";
+import { BarChart3, Cpu, Database, FlaskConical, Grid3x3, Languages, Layers, RefreshCw, ServerOff, ShoppingBag, Target, Gauge } from "lucide-react";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { EmptyState, MeasuredEn, SectionCard, StatTile, pct } from "@/components/app/common";
@@ -317,6 +317,20 @@ export function MetricsView() {
       <ScoringRule m={m} />
 
       <LanguageSupport m={m} />
+
+      <SectionCard title={t("m_shop_title")} subtitle={t("m_shop_sub")} icon={ShoppingBag}>
+        {(() => {
+          const s = m.shopping_eval;
+          if (!s || s.n_fake + s.n_genuine === 0) return <p className="text-sm text-muted-foreground">{t("m_shop_none")}</p>;
+          if (s.status !== "ok" || !s.fake_only)
+            return <p className="text-sm text-muted-foreground">{t("m_shop_few", { fake: s.n_fake, genuine: s.n_genuine, min: s.min_per_class })}</p>;
+          return (
+            <p className="text-sm tabular-nums">
+              {t("m_shop_prf", { p: pct(s.fake_only.precision), r: pct(s.fake_only.recall), f: pct(s.fake_only.f1) })}
+            </p>
+          );
+        })()}
+      </SectionCard>
 
       <SectionCard title={t("m_real")} subtitle={t("m_real_sub")} icon={FlaskConical}>
         {m.real_eval ? (

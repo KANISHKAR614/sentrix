@@ -18,18 +18,19 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .analyzer import MODELS_DIR, Models, TranslationUnavailable, analyze
+from .analyzer import MAX_URLS, MODELS_DIR, Models, TranslationUnavailable, analyze, analyze_url
 from .i18n_text import ERRORS
 from .obsidian import build_zip
 from starlette.concurrency import run_in_threadpool
 
 from . import ocr
 from .extract import MAX_UPLOAD, ExtractError, extract
-from .features import mask_text
-from .schemas import (MAX_CHARS, AnalyzeRequest, AnalyzeResponse, ErrorResponse, ExportRequest, ExtractResponse,
+from .features import find_urls, mask_text
+from .schemas import (MAX_CHARS, ShoppingRequest, ShoppingResponse, AnalyzeRequest, AnalyzeResponse, ErrorResponse, ExportRequest, ExtractResponse,
                       FeedbackRequest, FeedbackResponse, HealthResponse)
 from .script_detect import LANGUAGE_NAME
-from . import scoring
+from . import scoring, shopping
+from .shopping import check_offer
 from .translator import TranslatorService
 
 
@@ -227,6 +228,21 @@ def feedback(request: Request, body: FeedbackRequest):
     return FeedbackResponse(saved=True)
 
 
+@app.post("/api/shopping-check", response_model=ShoppingResponse, tags=["analysis"])
+@limiter.limit(RATE)
+def shopping_check(request: Request, body: ShoppingRequest):
+    """Shopping Scam Check (prototype, rule-based, not yet evaluated): fixed points for a well-known brand at an
+    impossible price, payment red flags, urgency and the shop link. In memory only; nothing is stored."""
+    text = body.text.strip()
+    url = (body.url or "").strip()
+    if not text and not url:
+        raise ApiError(400, "EMPTY_INPUT")
+    if url and any(c.isspace() for c in url):
+        raise ApiError(400, "INVALID_URL")
+    links = list(dict.fromkeys(find_urls(text)[:MAX_URLS] + ([url] if url else [])))
+    return check_offer(text + ("\n" + url if url else ""), [analyze_url(_models(), u) for u in links])
+
+
 @app.get("/api/metrics", tags=["system"])
 def metrics():
     """Training metrics (English test set), file roles, overlap check, the real-world evaluation and the
@@ -242,4 +258,8 @@ def metrics():
     pipe = MODELS_DIR / "pipeline_eval.json"
     out["pipeline_eval"] = json.loads(pipe.read_text(encoding="utf-8")) if pipe.exists() else {}
     out["scoring"] = {"rule": "combined", "weights": scoring.WEIGHTS}
+    # Shopping Scam Check (ml/evaluate_shopping.py): counts only until there are enough real labelled examples
+    shop = MODELS_DIR / "shopping_eval.json"
+    out["shopping_eval"] = json.loads(shop.read_text(encoding="utf-8")) if shop.exists() else None
+    out["shopping_weights"] = shopping.WEIGHTS
     return out

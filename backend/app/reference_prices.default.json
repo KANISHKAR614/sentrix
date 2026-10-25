@@ -1,0 +1,358 @@
+{
+  "_about": "Hand-verified reference prices for the Shopping Scam Check. Edit backend/data/reference_prices.json (local copy, preferred). genuine_low = the lowest price a NEW genuine unit sold for on the brand's own Indian store on checked_on. Leave out anything you cannot verify; no scraping. Categories are used to recognise what is being sold; their price ranges are filled from data in Phase 6B (brand_price_stats.json). major_brands: a price check only applies to these, because lesser-known and house brands are often genuinely cheap.",
+  "not_verified": "Branded shoes / clothing / appliances: the brands' sale pages are rendered by JavaScript and could not be checked without scraping (2026-10-25).",
+  "major_brands": [
+    "Apple",
+    "Samsung",
+    "OnePlus",
+    "Google Pixel",
+    "Sony",
+    "Bose",
+    "JBL",
+    "Nike",
+    "Adidas",
+    "Puma",
+    "Reebok",
+    "Skechers",
+    "New Balance",
+    "Asics",
+    "Levi's",
+    "Tommy Hilfiger",
+    "Calvin Klein",
+    "Ray-Ban",
+    "Titan",
+    "Fossil",
+    "Casio",
+    "Michael Kors",
+    "Rolex",
+    "Dell",
+    "HP",
+    "Lenovo",
+    "ASUS",
+    "Acer",
+    "LG",
+    "Whirlpool",
+    "Philips",
+    "Dyson",
+    "PlayStation",
+    "Xbox",
+    "Nintendo",
+    "Gucci",
+    "Louis Vuitton",
+    "Coach"
+  ],
+  "products": [
+    {
+      "id": "iphone-18-pro",
+      "name": "iPhone 18 Pro",
+      "brand": "Apple",
+      "category": "smartphone",
+      "match": [
+        "iphone\\s*18\\s*pro"
+      ],
+      "genuine_low": 164900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "iphone-air",
+      "name": "iPhone Air",
+      "brand": "Apple",
+      "category": "smartphone",
+      "match": [
+        "iphone\\s*air"
+      ],
+      "genuine_low": 149900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "iphone-17",
+      "name": "iPhone 17",
+      "brand": "Apple",
+      "category": "smartphone",
+      "match": [
+        "iphone\\s*17(?!\\s*e)(?!\\s*pro)"
+      ],
+      "genuine_low": 99900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "iphone-17e",
+      "name": "iPhone 17e",
+      "brand": "Apple",
+      "category": "smartphone",
+      "match": [
+        "iphone\\s*17\\s*e\\b"
+      ],
+      "genuine_low": 79900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "iphone-16",
+      "name": "iPhone 16",
+      "brand": "Apple",
+      "category": "smartphone",
+      "match": [
+        "iphone\\s*16(?!\\s*e)(?!\\s*pro)"
+      ],
+      "genuine_low": 89900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "airpods-pro-3",
+      "name": "AirPods Pro 3",
+      "brand": "Apple",
+      "category": "earbuds",
+      "match": [
+        "airpods\\s*pro"
+      ],
+      "genuine_low": 27900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "airpods-5",
+      "name": "AirPods 5",
+      "brand": "Apple",
+      "category": "earbuds",
+      "match": [
+        "airpods(?!\\s*(?:pro|max))"
+      ],
+      "genuine_low": 14900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "ipad",
+      "name": "iPad",
+      "brand": "Apple",
+      "category": "tablet",
+      "match": [
+        "\\bipad(?!\\s*(?:air|pro|mini))"
+      ],
+      "genuine_low": 49900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "ipad-air",
+      "name": "iPad Air",
+      "brand": "Apple",
+      "category": "tablet",
+      "match": [
+        "ipad\\s*air"
+      ],
+      "genuine_low": 89900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "macbook-air",
+      "name": "MacBook Air",
+      "brand": "Apple",
+      "category": "laptop",
+      "match": [
+        "macbook\\s*air"
+      ],
+      "genuine_low": 149900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "galaxy-s26-ultra",
+      "name": "Galaxy S26 Ultra",
+      "brand": "Samsung",
+      "category": "smartphone",
+      "match": [
+        "s26\\s*ultra"
+      ],
+      "genuine_low": 154999,
+      "source": "Samsung India online store (samsung.com/in buy page), lowest price shown",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "galaxy-s26",
+      "name": "Galaxy S26 series",
+      "brand": "Samsung",
+      "category": "smartphone",
+      "match": [
+        "galaxy\\s*s26(?!\\s*ultra)"
+      ],
+      "genuine_low": 109999,
+      "source": "Samsung India online store (samsung.com/in buy page), lowest price shown",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "galaxy-z-fold7",
+      "name": "Galaxy Z Fold7",
+      "brand": "Samsung",
+      "category": "smartphone",
+      "match": [
+        "z\\s*fold\\s*7"
+      ],
+      "genuine_low": 149999,
+      "source": "Samsung India online store (samsung.com/in buy page), lowest price shown",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "galaxy-z-flip7",
+      "name": "Galaxy Z Flip7",
+      "brand": "Samsung",
+      "category": "smartphone",
+      "match": [
+        "z\\s*flip\\s*7"
+      ],
+      "genuine_low": 99999,
+      "source": "Samsung India online store (samsung.com/in buy page), lowest price shown",
+      "checked_on": "2026-10-25"
+    },
+    {
+      "id": "iphone-any",
+      "name": "iPhone",
+      "brand": "Apple",
+      "category": "smartphone",
+      "match": [
+        "\\biphone\\b"
+      ],
+      "genuine_low": 79900,
+      "source": "Apple India online store (apple.com/in/shop), lowest variant MRP (cheapest iPhone sold new by Apple India: iPhone 17e)",
+      "checked_on": "2026-10-25",
+      "note": "family fallback when no model is named; older models from other sellers can cost less"
+    }
+  ],
+  "categories": [
+    {
+      "id": "smartphone",
+      "name": "Smartphone",
+      "keywords": [
+        "smartphone",
+        "mobile phone",
+        "5g phone",
+        "\\bphone\\b"
+      ]
+    },
+    {
+      "id": "earbuds",
+      "name": "Earbuds / headphones",
+      "keywords": [
+        "earbuds",
+        "earphones",
+        "headphones?",
+        "\\bbuds\\b",
+        "neckband",
+        "\\btws\\b"
+      ]
+    },
+    {
+      "id": "smartwatch",
+      "name": "Smartwatch / watch",
+      "keywords": [
+        "smart\\s*watch",
+        "\\bwatch\\b"
+      ]
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "keywords": [
+        "laptop",
+        "notebook",
+        "macbook"
+      ]
+    },
+    {
+      "id": "tablet",
+      "name": "Tablet",
+      "keywords": [
+        "tablet",
+        "\\bipad\\b"
+      ]
+    },
+    {
+      "id": "shoes",
+      "name": "Shoes",
+      "keywords": [
+        "shoes?",
+        "sneakers?",
+        "running shoe",
+        "sports shoe",
+        "slides?",
+        "sandals?"
+      ]
+    },
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "keywords": [
+        "t-?shirt",
+        "\\bshirt",
+        "jeans",
+        "kurta",
+        "saree",
+        "dress",
+        "jacket",
+        "hoodie",
+        "trousers"
+      ]
+    },
+    {
+      "id": "bag",
+      "name": "Bag",
+      "keywords": [
+        "backpack",
+        "handbag",
+        "\\bbag\\b",
+        "trolley",
+        "suitcase"
+      ]
+    },
+    {
+      "id": "perfume",
+      "name": "Perfume",
+      "keywords": [
+        "perfume",
+        "body spray",
+        "eau de",
+        "deodorant"
+      ]
+    },
+    {
+      "id": "tv",
+      "name": "Television",
+      "keywords": [
+        "smart tv",
+        "\\btv\\b",
+        "television",
+        "led tv"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen appliance",
+      "keywords": [
+        "pressure cooker",
+        "mixer grinder",
+        "air fryer",
+        "induction",
+        "kettle"
+      ]
+    },
+    {
+      "id": "home_appliance",
+      "name": "Home appliance",
+      "keywords": [
+        "ceiling fan",
+        "washing machine",
+        "refrigerator",
+        "\\bfridge\\b",
+        "\\bac\\b",
+        "air conditioner",
+        "cooler"
+      ]
+    }
+  ]
+}

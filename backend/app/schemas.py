@@ -201,3 +201,47 @@ class HealthResponse(BaseModel):
     model_version: Optional[str] = None
     sklearn_version: str
     trained_sklearn_version: Optional[str] = None
+
+
+class ShoppingRequest(BaseModel):
+    text: str = Field("", max_length=MAX_CHARS, description="offer text: OCR of a screenshot or a pasted ad")
+    url: Optional[str] = Field(None, max_length=2048, description="optional shop / product link")
+
+
+class ShoppingAdjustment(BaseModel):
+    kind: Literal["price_far_below", "price_below", "payment", "personal_payee", "dm_to_order", "price_and_payment",
+                  "urgency", "shop_link", "official_link", "marketplace_screen"]
+    points: float
+    params: dict[str, str] = {}
+
+
+class ShoppingInfo(BaseModel):
+    kind: str
+    params: dict[str, str] = {}
+
+
+class ShoppingReference(BaseModel):
+    kind: Literal["product", "brand_stats"]
+    label: str
+    genuine_low: float
+    source: str
+    checked_on: str
+
+
+class ShoppingResponse(BaseModel):
+    verdict: Literal["fake", "careful", "ok"]
+    score: float
+    main: Literal["price_far_below", "price_below", "payment", "link", "fake", "careful", "ok"]
+    product: Optional[str] = None
+    brand: Optional[str] = None
+    category: Optional[str] = None
+    price: Optional[float] = None
+    mrp: Optional[float] = None
+    discount_pct: Optional[int] = None
+    price_unclear: bool = False
+    reference: Optional[ShoppingReference] = None
+    ratio: Optional[float] = None
+    marketplace: Optional[str] = None
+    adjustments: list[ShoppingAdjustment] = []
+    info: list[ShoppingInfo] = []
+    prototype: bool = True

@@ -1,6 +1,6 @@
 {
   "_about": "Official website domains of common Indian senders, used for brand-domain consistency evidence. Edit backend/data/official_domains.json (local copy, preferred when present); this default ships with the code. 'domains' are REGISTERED domains (public-suffix aware: hdfc.bank.in, sbi.co.in); every subdomain of them counts. 'dlt_headers' are optional 6-character DLT header codes (e.g. HDFCBK) – only add ones you have verified. A '*.<suffix>' entry means every domain under that public suffix (SBI owns the .sbi TLD).",
-  "_verified": "2026-10-24: each domain served HTTPS and its homepage names the brand (bank domains redirect to *.bank.in). 2026-10-25: amzn.to (Amazon short links), youtube.com / youtu.be added (user-specified).",
+  "_verified": "2026-10-24: each domain served HTTPS and its homepage names the brand (bank domains redirect to *.bank.in). 2026-10-25: amzn.to (Amazon short links), youtube.com / youtu.be added (user-specified). 2026-10-25: myntra.com, tatacliq.com (HTTPS 200); meesho.com user-specified (returns 403 to automated checks).",
   "brands": [
     {
       "id": "jio",
@@ -229,7 +229,8 @@
         "Amazon",
         "अमेज़न"
       ],
-      "dlt_headers": []
+      "dlt_headers": [],
+      "marketplace": true
     },
     {
       "id": "flipkart",
@@ -242,7 +243,8 @@
         "Flipkart",
         "फ्लिपकार्ट"
       ],
-      "dlt_headers": []
+      "dlt_headers": [],
+      "marketplace": true
     },
     {
       "id": "delhivery",
@@ -281,6 +283,46 @@
         "YouTube"
       ],
       "dlt_headers": []
+    },
+    {
+      "id": "myntra",
+      "name": "Myntra",
+      "category": "marketplace",
+      "domains": [
+        "myntra.com"
+      ],
+      "aliases": [
+        "Myntra"
+      ],
+      "dlt_headers": [],
+      "marketplace": true
+    },
+    {
+      "id": "meesho",
+      "name": "Meesho",
+      "category": "marketplace",
+      "domains": [
+        "meesho.com"
+      ],
+      "aliases": [
+        "Meesho"
+      ],
+      "dlt_headers": [],
+      "marketplace": true
+    },
+    {
+      "id": "tatacliq",
+      "name": "Tata CLiQ",
+      "category": "marketplace",
+      "domains": [
+        "tatacliq.com"
+      ],
+      "aliases": [
+        "Tata CLiQ",
+        "TataCliq"
+      ],
+      "dlt_headers": [],
+      "marketplace": true
     }
   ],
   "not_verified": [

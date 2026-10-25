@@ -1,0 +1,60 @@
+{
+  "checked_at": "2026-10-25T12:12:25+00:00",
+  "n_fake": 0,
+  "n_genuine": 5,
+  "min_per_class": 30,
+  "weights": {
+    "price_far_below": 45,
+    "price_below": 25,
+    "urgency": 10,
+    "payment_each": 15,
+    "payment_cap": 30,
+    "personal_payee": 20,
+    "dm_to_order": 15,
+    "price_and_payment": 15,
+    "link_max": 25,
+    "official_link": -30,
+    "marketplace_screen": -15,
+    "fake_at": 60,
+    "careful_at": 30
+  },
+  "files": [
+    {
+      "file": "SSC1.jpeg",
+      "label": "genuine",
+      "verdict": "ok",
+      "score": 0,
+      "price_read": true
+    },
+    {
+      "file": "SSC2.jpeg",
+      "label": "genuine",
+      "verdict": "ok",
+      "score": 0,
+      "price_read": true
+    },
+    {
+      "file": "SSC3.jpeg",
+      "label": "genuine",
+      "verdict": "ok",
+      "score": 0,
+      "price_read": false
+    },
+    {
+      "file": "SSC4.jpeg",
+      "label": "genuine",
+      "verdict": "ok",
+      "score": 0,
+      "price_read": false
+    },
+    {
+      "file": "SSC5.jpeg",
+      "label": "genuine",
+      "verdict": "ok",
+      "score": 0,
+      "price_read": false
+    }
+  ],
+  "status": "insufficient",
+  "note": "the weights were fixed after looking at the first 5 genuine screenshots"
+}

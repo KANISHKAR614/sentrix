@@ -260,6 +260,7 @@ export interface Metrics {
   language_eval?: Record<string, LanguageEval>;
   /** full-pipeline before/after measurements from ml/evaluate_pipeline.py ({} when none) */
   pipeline_eval?: Record<string, { file: string; stages: Record<string, PipelineStage> }>;
+  shopping_eval?: ShoppingEval | null;
   scoring?: { rule: string; weights: Record<string, number> };
 }
 
@@ -311,5 +312,45 @@ export async function getHealth(): Promise<Health> {
 
 export async function getMetrics(): Promise<Metrics> {
   const res = await request("/api/metrics");
+  return res.json();
+}
+
+// ---- Phase 6: Shopping Scam Check (prototype, rule-based, not yet evaluated)
+export type ShoppingVerdict = "fake" | "careful" | "ok";
+
+export interface ShoppingResult {
+  verdict: ShoppingVerdict;
+  score: number;
+  main: "price_far_below" | "price_below" | "payment" | "link" | "fake" | "careful" | "ok";
+  product: string | null;
+  brand: string | null;
+  category: string | null;
+  price: number | null;
+  mrp: number | null;
+  discount_pct: number | null;
+  price_unclear: boolean;
+  reference: { kind: "product" | "brand_stats"; label: string; genuine_low: number; source: string; checked_on: string } | null;
+  ratio: number | null;
+  marketplace: string | null;
+  adjustments: { kind: string; points: number; params: Record<string, string> }[];
+  info: { kind: string; params: Record<string, string> }[];
+  prototype: boolean;
+}
+
+export interface ShoppingEval {
+  n_fake: number;
+  n_genuine: number;
+  min_per_class: number;
+  status: "ok" | "insufficient";
+  checked_at: string;
+  fake_only?: { precision: number; recall: number; f1: number };
+  fake_or_careful?: { precision: number; recall: number; f1: number };
+}
+
+export async function shoppingCheck(text: string, url?: string): Promise<ShoppingResult> {
+  const res = await request("/api/shopping-check", {
+    method: "POST",
+    body: JSON.stringify({ text, url: url?.trim() || null }),
+  });
   return res.json();
 }

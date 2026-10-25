@@ -27,6 +27,7 @@ import {
   UserX,
   type LucideIcon,
   MessageCircle,
+  ShoppingBag,
   Store,
 } from "lucide-react";
 import { useEffect } from "react";
@@ -353,7 +354,9 @@ export function UrlBreakdown({ r }: { r: AnalyzeResult }) {
 }
 
 /** Fix A: the text is a copied web / shopping page, so no message verdict is shown unless the user insists. */
-export function PageNotice({ r, onAnalyseAnyway, pending }: { r: AnalyzeResult; onAnalyseAnyway: () => void; pending: boolean }) {
+export function PageNotice({ r, onAnalyseAnyway, onCheckOffer, pending }: {
+  r: AnalyzeResult; onAnalyseAnyway: () => void; onCheckOffer?: () => void; pending: boolean;
+}) {
   const { t } = useLang();
   const pd = r.page_detected;
   if (!pd) return null;
@@ -372,10 +375,19 @@ export function PageNotice({ r, onAnalyseAnyway, pending }: { r: AnalyzeResult; 
         <div className="min-w-0">
           <h2 className="text-lg font-semibold tracking-tight">{t("page_title")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("page_body")}</p>
-          <button type="button" onClick={onAnalyseAnyway} disabled={pending}
-            className="mt-4 inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50">
-            {t("page_anyway")}
-          </button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {onCheckOffer && (
+              <button type="button" onClick={onCheckOffer} disabled={pending}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50">
+                <ShoppingBag className="size-4" aria-hidden />
+                {t("page_check_offer")}
+              </button>
+            )}
+            <button type="button" onClick={onAnalyseAnyway} disabled={pending}
+              className="inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-muted disabled:opacity-50">
+              {t("page_anyway")}
+            </button>
+          </div>
         </div>
       </div>
     </section>
