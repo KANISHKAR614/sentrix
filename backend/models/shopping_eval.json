@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-10-25T12:41:34+00:00",
+  "checked_at": "2026-10-25T14:24:36+00:00",
   "n_fake": 0,
   "n_genuine": 5,
   "min_per_class": 30,
@@ -8,6 +8,7 @@
     "price_below": 25,
     "price_impossible": 60,
     "stats_far_below": 45,
+    "stats_fake_ratio": 0.35,
     "urgency": 10,
     "payment_each": 15,
     "payment_cap": 30,

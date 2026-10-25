@@ -23,6 +23,7 @@ describe("plain-language writing rules", () => {
   });
 
   it("English reasons and actions are at most 12 words", () => {
+    // simple_help (the 1930 line) is the author's exact wording and is allowed to be longer
     for (const k of simpleKeys.filter((x) => /^simple_(r|g|s|a)_/.test(x))) {
       const filled = en[k as keyof typeof en].replace(/\{q\}/g, '"KYC"').replace(/\{[a-z]+\}/g, "Puma");
       expect(filled.split(/\s+/).length, k).toBeLessThanOrEqual(12);
@@ -45,6 +46,8 @@ describe("simpleMessage", () => {
     expect(vars).not.toMatch(/"Your"|"now"|"call"/);
     expect(s.headline).toBe("simple_h_scam_link");
     expect(s.actions[0]).toBe("simple_a_no_otp");
+    expect(s.help).toBe(true);
+    expect(simpleMessage({ ...scam, verdict: "suspicious", probability: 0.5 }).help).toBe(false);
   });
 
   it("quotes a real word only when it is short", () => {
@@ -72,7 +75,8 @@ describe("simpleShopping", () => {
       { kind: "payment", points: 30, params: { flags: "upi_only,no_cod" } },
       { kind: "dm_to_order", points: 15, params: {} },
     ] }));
-    expect(s.reasons.map((r) => r.key)).toEqual(["simple_s_too_cheap", "simple_s_upi_only", "simple_s_no_cod"]);
+    expect(s.reasons.map((r) => r.key)).toEqual(["simple_s_too_cheap", "simple_s_fake_product", "simple_s_upi_only"]);
+    expect(s.help).toBe(true);
     expect(s.reasons[0].vars.item).toBe("iPhone 17");
     expect(s.headline).toBe("simple_h_shop_fake");
   });
@@ -82,4 +86,8 @@ describe("simpleShopping", () => {
     expect(s.reasons.map((r) => r.key)).toEqual(["simple_s_none"]);
     expect(s.level).toBe("low");
   });
+});
+
+it("a careful shopping result does not show the 1930 help line", () => {
+  expect(simpleShopping(shoppingResult({ verdict: "careful", score: 45 })).help).toBe(false);
 });

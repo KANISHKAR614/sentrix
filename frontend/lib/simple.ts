@@ -22,6 +22,8 @@ export interface SimpleResult {
   level: RiskLevel;
   reasons: SimpleReason[];
   actions: TKey[];
+  /** "Already lost money …? Call 1930" — only on the strongest verdicts (Likely scam / Likely fake offer) */
+  help: boolean;
 }
 
 export const MAX_REASONS = 3;
@@ -91,12 +93,12 @@ function scamType(kinds: Set<string>): ScamType {
   return "other";
 }
 const ACTIONS: Record<ScamType, TKey[]> = {
-  bank: ["simple_a_no_otp", "simple_a_call_bank", "simple_a_report"],
-  parcel: ["simple_a_no_fee", "simple_a_official_app", "simple_a_report"],
-  job: ["simple_a_no_pay_job", "simple_a_no_details", "simple_a_report"],
-  prize: ["simple_a_no_pay_prize", "simple_a_no_details", "simple_a_report"],
-  link: ["simple_a_no_click", "simple_a_type_site", "simple_a_report"],
-  other: ["simple_a_no_reply", "simple_a_ask_someone", "simple_a_report"],
+  bank: ["simple_a_no_otp", "simple_a_call_bank"],
+  parcel: ["simple_a_no_fee", "simple_a_official_app"],
+  job: ["simple_a_no_pay_job", "simple_a_no_details"],
+  prize: ["simple_a_no_pay_prize", "simple_a_no_details"],
+  link: ["simple_a_no_click", "simple_a_type_site"],
+  other: ["simple_a_no_reply", "simple_a_ask_someone"],
 };
 
 export function simpleMessage(r: AnalyzeResult): SimpleResult {
@@ -126,7 +128,7 @@ export function simpleMessage(r: AnalyzeResult): SimpleResult {
   const headline: TKey =
     r.verdict === "scam" ? (hasLink ? "simple_h_scam_link" : "simple_h_scam") : r.verdict === "suspicious" ? "simple_h_suspicious" : "simple_h_safe";
   const actions: TKey[] = r.verdict === "safe" ? ["simple_a_stay_alert", "simple_a_no_otp"] : ACTIONS[scamType(kinds)];
-  return { headline, level: messageRisk(r.probability), reasons, actions: r.verdict === "suspicious" ? actions.slice(0, 2) : actions };
+  return { headline, level: messageRisk(r.probability), reasons, actions, help: r.verdict === "scam" };
 }
 
 // shopping adjustment kind -> plain reason
@@ -159,10 +161,13 @@ export function simpleShopping(r: ShoppingResult): SimpleResult {
     }
     const m = SHOP_REASONS[a.kind];
     if (m && !(m.tone === "good" && r.verdict !== "ok")) add(a.kind, m.key, { item, site: a.params.site ?? "" }, m.tone);
+    // a price this far under the brand's real prices: say plainly it may be fake (right after the price reason)
+    if (m?.key === "simple_s_too_cheap" && r.adjustments.some((x) => ["stats_floor", "impossible_floor", "price_impossible"].includes(x.kind)))
+      add("fake_product", "simple_s_fake_product", {}, "bad");
   }
   if (!reasons.length) add("none", "simple_s_none", {}, "good");
   const headline: TKey = r.verdict === "fake" ? "simple_h_shop_fake" : r.verdict === "careful" ? "simple_h_shop_careful" : "simple_h_shop_ok";
-  return { headline, level: shoppingRisk(r.score), reasons, actions: ["sh_tip_advance", "sh_tip_cod", "sh_tip_upi"] };
+  return { headline, level: shoppingRisk(r.score), reasons, actions: ["sh_tip_advance", "sh_tip_cod", "sh_tip_upi"], help: r.verdict === "fake" };
 }
 
 /** every simple_* key, for the writing-rule tests */

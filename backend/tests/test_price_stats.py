@@ -76,8 +76,11 @@ def fake_stats(monkeypatch):
 def test_check_uses_brand_stats(fake_stats):
     r = check_offer("Puma running shoes only ₹549", [])
     assert r["reference"]["kind"] == "brand_stats" and r["reference"]["label"] == "Puma shoes"
-    assert {a["kind"] for a in r["adjustments"]} == {"price_far_below_usual"} and r["main"] == "price_usual"
-    assert r["verdict"] == "careful"
+    # under 35% of the genuine low: "Likely fake offer" on its own (design change, 2026-10-25)
+    assert {a["kind"] for a in r["adjustments"]} == {"price_far_below_usual", "stats_floor"} and r["main"] == "price_usual"
+    assert r["verdict"] == "fake" and r["score"] == 60
+    mid = check_offer("Puma running shoes ₹899", [])  # 45% of the genuine low: still "Be careful"
+    assert {a["kind"] for a in mid["adjustments"]} == {"price_far_below_usual"} and mid["verdict"] == "careful"
     assert check_offer("Puma running shoes ₹1,299", [])["verdict"] == "ok"   # 65% of the genuine low: not flagged
     assert check_offer("Puma running shoes ₹149", [])["verdict"] == "fake"   # under 10%: impossible
     assert check_offer("Puma slides ₹549", [])["reference"] is None         # no row for slides in this table

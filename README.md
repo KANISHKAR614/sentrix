@@ -355,6 +355,7 @@ optional shop link, and adds fixed points that were set before testing:
 | Well-known brand / listed product at < 10% of its reference price: impossible, *Likely fake offer* on its own (total at least 60) | +60 |
 | Well-known brand / listed product at < 30% of its genuine low price | +45 |
 | Brand + category statistics (6B): < 50% of the genuine low (10th-percentile) price | +45 |
+| …and < 35% of it: **Likely fake offer** on its own (total at least 60) — deliberate design change, 2026-10-25 | floor 60 |
 | … at 30–60% | +25 |
 | UPI only, pay in advance, no Cash on Delivery | +15 each (max 30) |
 | Pay to a personal number or UPI ID | +20 |
@@ -384,6 +385,12 @@ lesser-known or house brands count **0** on their own: all are normal on Indian 
   shoes ₹2,197, Puma slides ₹499). An offer under half of the genuine low is flagged (+45), under 10% is impossible
   (+60, at least *Likely fake offer*); hand-verified products take priority. Prices are from 2023, so the floors are
   cautious. `notebooks/price_stats.ipynb` shows the build with price-distribution charts per brand.
+* **Design change (2026-10-25, author's decision, fixed before measuring):** the author's main use case is a branded
+  item (Puma, Nike …) shown at a fraction of its price. A well-known brand item under 35% of its genuine low (10th
+  percentile of real sale prices) is now *Likely fake offer* even without payment red flags (Puma shoes ₹549 vs
+  ₹2,199); 35–50% stays *Be careful*. The 5 genuine screenshots in `data/shopping_test/genuine/` are unchanged
+  (*No obvious red flags*). The result adds "It may be a fake product or a fake offer." The "Call 1930 /
+  cybercrime.gov.in" help line is shown only on *Likely scam* / *Likely fake offer* results.
 * **Prices from OCR** – ₹ is often read as F, £, €, $, * or a leading 2 ("₹299" → "2299"); with an MRP and "% off" the
   consistent pair wins, otherwise the price is reported unclear and not compared.
 * **OCR** – a second pass on an inverted, high-contrast copy reads white text on coloured buttons.

@@ -29,6 +29,9 @@ PRICE_FAR_BELOW = 45     # well-known brand at < 30% of its genuine low price
 PRICE_BELOW = 25         # ... at 30-60%
 PRICE_IMPOSSIBLE = 60    # ... at < 10%: "Likely fake offer" on its own (also a floor: the total is at least FAKE_AT)
 STATS_FAR_BELOW = 45     # brand + category statistics (6B): < 50% of the genuine low (10th percentile) price
+# design change 2026-10-25 (author's decision, made before measuring): a well-known brand item under 35% of its genuine
+# low is "Likely fake offer" on its own (total at least FAKE_AT) - e.g. Puma shoes (genuine low ₹2,199) for ₹549
+STATS_FAKE_RATIO = 0.35
 URGENCY = 10             # "only 2 left", "today only" (a countdown timer alone counts 0: marketplaces show them)
 PAYMENT_EACH = 15        # UPI only / pay in advance / no Cash on Delivery ...
 PAYMENT_CAP = 30         # ... at most this much together
@@ -44,7 +47,7 @@ IMPOSSIBLE_RATIO = 0.10
 STATS_FAR_RATIO = 0.50
 
 WEIGHTS = {"price_far_below": PRICE_FAR_BELOW, "price_below": PRICE_BELOW, "price_impossible": PRICE_IMPOSSIBLE,
-           "stats_far_below": STATS_FAR_BELOW, "urgency": URGENCY,
+           "stats_far_below": STATS_FAR_BELOW, "stats_fake_ratio": STATS_FAKE_RATIO, "urgency": URGENCY,
            "payment_each": PAYMENT_EACH, "payment_cap": PAYMENT_CAP, "personal_payee": PERSONAL_PAYEE,
            "dm_to_order": DM_TO_ORDER, "price_and_payment": PRICE_AND_PAYMENT, "link_max": LINK_MAX,
            "official_link": OFFICIAL_LINK, "marketplace_screen": MARKETPLACE_SCREEN,
@@ -292,6 +295,7 @@ def check_offer(text: str, url_results: list[dict]) -> dict:
 
     ratio = None
     price_flag = False
+    fake_tier = False
     if ref and pr.price and not pr.unclear:
         ratio = pr.price / ref["genuine_low"]
         if ratio < IMPOSSIBLE_RATIO:
@@ -299,6 +303,7 @@ def check_offer(text: str, url_results: list[dict]) -> dict:
         elif ref["kind"] == "brand_stats":
             if ratio < STATS_FAR_RATIO:
                 adj.append({"kind": "price_far_below_usual", "points": STATS_FAR_BELOW})
+            fake_tier = ratio < STATS_FAKE_RATIO
         elif ratio < FAR_RATIO:
             adj.append({"kind": "price_far_below", "points": PRICE_FAR_BELOW})
         elif ratio < LOW_RATIO:
@@ -345,6 +350,9 @@ def check_offer(text: str, url_results: list[dict]) -> dict:
     raw = sum(a["points"] for a in adj)
     if ratio is not None and ratio < IMPOSSIBLE_RATIO and raw < FAKE_AT:  # an impossible price is enough on its own
         adj.append({"kind": "impossible_floor", "points": round(FAKE_AT - raw, 1)})
+        raw = FAKE_AT
+    elif fake_tier and raw < FAKE_AT:  # far under the brand's usual sale prices: enough on its own
+        adj.append({"kind": "stats_floor", "points": round(FAKE_AT - raw, 1)})
         raw = FAKE_AT
     score = max(0, min(100, raw))
     verdict = "fake" if score >= FAKE_AT else "careful" if score >= CAREFUL_AT else "ok"

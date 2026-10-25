@@ -25,7 +25,7 @@ const REASON_ICON: Record<string, LucideIcon> = {
   url_model: ShieldAlert, url_suspicious_word: Link2, url_suspicious_tld: Link2, url_no_https: LockOpen, whatsapp_chat: MessageCircle,
   phone: Phone, model_terms: AlertTriangle, official_link: BadgeCheck, sender_dlt: BadgeCheck,
   price_impossible: Tag, price_far_below: Tag, price_far_below_usual: Tag, price_below: Tag, payment: Wallet, personal_payee: Wallet,
-  dm_to_order: MessageCircle, shop_link: Link2Off, marketplace_screen: Store,
+  dm_to_order: MessageCircle, shop_link: Link2Off, marketplace_screen: Store, fake_product: ShieldAlert,
 };
 
 const LEVELS: RiskLevel[] = ["low", "medium", "high", "very_high"];
@@ -114,6 +114,12 @@ export function SimpleCard({ simple, tone, kicker, main, note, footer, technical
             ))}
           </ul>
         </div>
+        {simple.help && (
+          <p data-testid="simple-help" className="flex items-start gap-3 rounded-xl border border-scam/30 bg-scam-soft p-3 text-sm font-medium">
+            <Phone className="mt-0.5 size-4 shrink-0 text-scam" aria-hidden />
+            {t("simple_help")}
+          </p>
+        )}
         {footer}
         {technical && (
           <details className="group rounded-xl border bg-background/60" data-testid="technical">

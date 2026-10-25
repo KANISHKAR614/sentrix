@@ -531,7 +531,7 @@
   "sh_info_link_risky": "Link {url}: link model {pct}%.",
   "sh_info_link_lookalike": "{domain} uses the name {brand} but is not its official site.",
   "sh_info_link_no_https": "Link {url} has no HTTPS.",
-  "sh_rule": "Points: price under 30% of usual +45, 30–60% +25 (well-known brands only); UPI only / pay in advance / no COD +15 each (max 30); personal UPI ID or number +20; DM/WhatsApp to order +15; low price with payment red flags +15; urgency +10; risky link up to +25; official shop link −30; marketplace app seen −15. 60+ = Likely fake offer, 30–59 = Be careful. Under 10% of usual = +60 and at least 60 on its own. Brand price data: under half of the usual lowest price +45.",
+  "sh_rule": "Points: price under 30% of usual +45, 30–60% +25 (well-known brands only); UPI only / pay in advance / no COD +15 each (max 30); personal UPI ID or number +20; DM/WhatsApp to order +15; low price with payment red flags +15; urgency +10; risky link up to +25; official shop link −30; marketplace app seen −15. 60+ = Likely fake offer, 30–59 = Be careful. Under 10% of usual = +60 and at least 60 on its own. Brand price data: under half of the usual lowest price +45. Brand price data under 35% of the usual lowest price = at least 60.",
   "sh_disclaimer": "This is a warning, not proof. We never say a seller is definitely a scammer.",
   "m_shop_title": "Shopping Scam Check",
   "m_shop_sub": "Prototype — rule-based, not yet evaluated",
@@ -610,7 +610,6 @@
   "simple_g_none": "We found no warning signs.",
   "simple_a_no_otp": "Never share your OTP, PIN or password.",
   "simple_a_call_bank": "Call your bank on the number printed on your card.",
-  "simple_a_report": "Report it at cybercrime.gov.in or call 1930.",
   "simple_a_no_fee": "Don't pay any fee through a link.",
   "simple_a_official_app": "Track parcels only in the courier company's own app.",
   "simple_a_no_pay_job": "Real jobs never ask you to pay first.",
@@ -632,5 +631,8 @@
   "simple_s_upi_only": "They want payment by UPI only.",
   "simple_s_advance": "They want you to pay before delivery.",
   "simple_s_no_cod": "No cash on delivery.",
-  "simple_s_none": "Nothing here looks like a common shopping trick."
+  "simple_s_none": "Nothing here looks like a common shopping trick.",
+  "simple_help": "Already lost money or shared your OTP? Call 1930 immediately or report at cybercrime.gov.in.",
+  "simple_s_fake_product": "It may be a fake product or a fake offer.",
+  "sh_adj_stats_floor": "Far under the brand's usual sale prices: at least 60"
 }
