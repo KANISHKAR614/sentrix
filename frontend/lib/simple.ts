@@ -15,6 +15,8 @@ export interface SimpleReason {
   key: TKey;
   vars: Record<string, string>;
   tone: Tone;
+  /** graph node the evidence came from ("message" or a link's id) */
+  source?: string;
 }
 export interface SimpleResult {
   /** big verdict sentence */
@@ -101,17 +103,17 @@ const ACTIONS: Record<ScamType, TKey[]> = {
   other: ["simple_a_no_reply", "simple_a_ask_someone"],
 };
 
-export function simpleMessage(r: AnalyzeResult): SimpleResult {
+export function simpleMessage(r: AnalyzeResult, max = MAX_REASONS): SimpleResult {
   const kinds = new Set(r.evidence.map((e) => e.kind));
   const hasLink = r.urls.length > 0;
   const reasons: SimpleReason[] = [];
-  const add = (kind: string, key: TKey, vars: Record<string, string>, tone: Tone) => {
-    if (reasons.length < MAX_REASONS && !reasons.some((x) => x.key === key)) reasons.push({ kind, key, vars, tone });
+  const add = (kind: string, key: TKey, vars: Record<string, string>, tone: Tone, source?: string) => {
+    if (reasons.length < max && !reasons.some((x) => x.key === key)) reasons.push({ kind, key, vars, tone, source });
   };
   if (r.verdict === "safe") {
     for (const g of GOOD_REASONS) {
       const e = r.evidence.find((x) => x.kind === g.kind);
-      if (e) add(g.kind, g.key, namedVars(e), "good");
+      if (e) add(g.kind, g.key, namedVars(e), "good", e.source);
     }
     if (!reasons.length) add("none", "simple_g_none", {}, "good");
   } else {
@@ -121,7 +123,7 @@ export function simpleMessage(r: AnalyzeResult): SimpleResult {
       const q = m.quote ? quoteOf(e) : "";
       // the quoted variant ("… like "KYC"") only when a short real word is available
       const key = (q ? `${m.key}_q` : m.key) as TKey;
-      add(m.kind, key, { ...namedVars(e), q }, "bad");
+      add(m.kind, key, { ...namedVars(e), q }, "bad", e.source);
     }
     if (!reasons.length) add("none", "simple_r_scam_like", {}, "bad");
   }
@@ -146,11 +148,11 @@ const SHOP_REASONS: Record<string, { key: TKey; tone: Tone }> = {
 };
 const PAY_FLAG: Record<string, TKey> = { upi_only: "simple_s_upi_only", advance: "simple_s_advance", no_cod: "simple_s_no_cod" };
 
-export function simpleShopping(r: ShoppingResult): SimpleResult {
+export function simpleShopping(r: ShoppingResult, max = MAX_REASONS): SimpleResult {
   const reasons: SimpleReason[] = [];
   const item = r.reference?.label ?? r.product ?? r.brand ?? "";
   const add = (kind: string, key: TKey, vars: Record<string, string>, tone: Tone) => {
-    if (reasons.length < MAX_REASONS && !reasons.some((x) => x.key === key)) reasons.push({ kind, key, vars, tone });
+    if (reasons.length < max && !reasons.some((x) => x.key === key)) reasons.push({ kind, key, vars, tone });
   };
   // warning signs first, biggest first; good signs only when there is room
   const sorted = [...r.adjustments].sort((a, b) => b.points - a.points);

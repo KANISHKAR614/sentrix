@@ -634,5 +634,19 @@
   "simple_s_none": "Nothing here looks like a common shopping trick.",
   "simple_help": "Already lost money or shared your OTP? Call 1930 immediately or report at cybercrime.gov.in.",
   "simple_s_fake_product": "It may be a fake product or a fake offer.",
-  "sh_adj_stats_floor": "Far under the brand's usual sale prices: at least 60"
+  "sh_adj_stats_floor": "Far under the brand's usual sale prices: at least 60",
+  "node_offer": "Offer",
+  "node_flag": "Red flag",
+  "node_good": "Good sign",
+  "node_website": "Website",
+  "graph_export": "Download image (PNG)",
+  "graph_simple": "Show simple graph",
+  "graph_full": "Show full graph",
+  "gp_link": "A link in the message. Open it only if you are sure it is real.",
+  "gp_website": "The website the link goes to.",
+  "ge_contains": "contains",
+  "ge_goes_to": "goes to",
+  "ge_good_sign": "good sign",
+  "ge_red_flag": "red flag",
+  "ge_leads_to": "leads to"
 }

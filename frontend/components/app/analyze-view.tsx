@@ -238,6 +238,7 @@ function ShoppingPanel({ active, seed, initial, onTextChange, otherText, onUseOt
         ) : result ? (
           <motion.div key={`${result.score}-${result.price}-${result.masked_text}`} data-testid="shopping-result" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="max-w-3xl">
             <ShoppingOutcome r={result} pending={sm.isPending} onRecheck={recheck} />
+            {(result.product || result.brand || result.price != null) && <div className="mt-6"><ThreatGraph shop={result} /></div>}
           </motion.div>
         ) : (
           <EmptyState icon={ShoppingBag} title={t("shop_empty_title")} subtitle={t("shop_empty_sub")} />
