@@ -1,7 +1,6 @@
 "use client";
 
 import type { Core, ElementDefinition, EventObject } from "cytoscape";
-import { useReducedMotion } from "framer-motion";
 import {
   AlertTriangle, CheckCircle2, ChevronDown, Download, Expand, FileText, Globe, Link2, Maximize2, MessageSquareText, Minimize2,
   Network, ShieldAlert, ShoppingBag, X, ZoomIn, ZoomOut, type LucideIcon,
@@ -15,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { AnalyzeResult, ShoppingResult } from "@/lib/api";
 import { type GKind, type GNode, type GTone, type GraphModel, fullMessageGraph, shoppingGraph, simpleMessageGraph } from "@/lib/graph-model";
 import type { TKey } from "@/lib/i18n";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 // node colours (status colours only for verdict / flags / good signs)

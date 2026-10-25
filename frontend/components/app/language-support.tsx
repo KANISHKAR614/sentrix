@@ -168,7 +168,7 @@ function EvalDetail({ e }: { e: LanguageEval }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead />
+              <TableHead><span className="sr-only">{t("ls_col_test_set")}</span></TableHead>
               <TableHead className="text-right">{t("m_f1")}</TableHead>
               <TableHead className="text-right">{t("m_precision")}</TableHead>
               <TableHead className="text-right">{t("m_recall")}</TableHead>

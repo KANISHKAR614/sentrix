@@ -127,7 +127,7 @@ export function HistoryView() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-h1">{t("history_title")}</h1>
+          <h1 className="text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.02em] sm:text-h1">{t("history_title")}</h1>
           <p className="mt-2 text-body text-muted-foreground">{t("history_sub")}</p>
         </div>
         <ConfirmDelete onConfirm={() => { clearHistory(); toast.success(t("history_cleared")); }} title={t("hi_clear_title")} body={t("hi_clear_body")}
@@ -171,7 +171,7 @@ export function HistoryView() {
           ) : (
             <>
               {/* desktop: table */}
-              <div className="hidden md:block">
+              <div className="hidden xl:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -204,7 +204,7 @@ export function HistoryView() {
                 </Table>
               </div>
               {/* phones: cards */}
-              <ul className="divide-y md:hidden">
+              <ul className="divide-y xl:hidden">
                 {shown.map((i) => (
                   <li key={i.id} className="space-y-2 p-4">
                     <div className="flex items-start justify-between gap-2">

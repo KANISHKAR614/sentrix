@@ -207,20 +207,30 @@ export function InputCard({
   const samples = shop ? SHOP_SAMPLES : SAMPLES;
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6" aria-busy={pending}>
+    <form
+      onSubmit={submit}
+      // Ctrl+Enter (Cmd+Enter on Mac) analyses from any field
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          e.currentTarget.requestSubmit();
+        }
+      }}
+      noValidate
+      className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6" aria-busy={pending}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={mode} onValueChange={(v) => { form.setValue("mode", v as Mode); form.clearErrors(); }}>
           <TabsList className="h-auto min-h-10 flex-wrap rounded-xl group-data-horizontal/tabs:h-auto">
-            <TabsTrigger value="message" className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
+            <TabsTrigger value="message" aria-controls={`${id}-panel`} className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
               {shop ? <ShoppingBag /> : <MessageSquareText />} {t(shop ? "tab_offer" : "tab_message")}
             </TabsTrigger>
-            <TabsTrigger value="file" className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
+            <TabsTrigger value="file" aria-controls={`${id}-panel`} className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
               <FileText /> {t("tab_file")}
             </TabsTrigger>
-            <TabsTrigger value="screenshot" className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
+            <TabsTrigger value="screenshot" aria-controls={`${id}-panel`} className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
               <ImageIcon /> {t("tab_screenshot")}
             </TabsTrigger>
-            <TabsTrigger value="url" className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
+            <TabsTrigger value="url" aria-controls={`${id}-panel`} className="h-auto min-h-8 whitespace-normal rounded-lg px-3">
               <Link2 /> {t("tab_url")}
             </TabsTrigger>
           </TabsList>
@@ -240,6 +250,7 @@ export function InputCard({
         </div>
       </div>
 
+      <div id={`${id}-panel`} role="tabpanel">
       {isFileMode(mode) ? (
         <ExtractPanel kind={mode as "file" | "screenshot"} ex={ex} onFile={(f) => void ex.pick(f)} textField={field} error={err} idPrefix={id} />
       ) : (
@@ -273,6 +284,7 @@ export function InputCard({
           )}
         </>
       )}
+      </div>
 
       {unreadable && (
         <p role="alert" data-testid="unreadable-file" className="mt-3 flex gap-2 rounded-xl border border-warn/30 bg-warn-soft p-3 text-sm">

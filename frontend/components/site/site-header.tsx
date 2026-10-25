@@ -3,7 +3,7 @@
 import { ArrowRight, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/lang";
 import { LangSelect } from "@/components/lang-select";
 import { Logo } from "@/components/logo";
@@ -34,7 +34,7 @@ function NavLinks({ vertical, onNavigate }: { vertical?: boolean; onNavigate?: (
         return (
           <Link key={l.href} href={l.href} onClick={onNavigate} aria-current={on ? "page" : undefined}
             className={cn(
-              "rounded-lg text-sm font-medium transition-colors duration-150",
+              "rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150",
               vertical ? "px-3 py-2.5 text-base hover:bg-muted" : "px-2.5 py-2 hover:text-foreground",
               on ? "text-foreground" : "text-muted-foreground",
               on && !vertical && "bg-muted",
@@ -52,6 +52,18 @@ export function SiteHeader() {
   const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // long translations (e.g. Malayalam) don't fit on one line at 1440: fall back to the menu button
+  const navRef = useRef<HTMLElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const check = () => setCollapsed(nav.scrollWidth > nav.clientWidth + 1);
+    const ro = new ResizeObserver(check);
+    ro.observe(nav);
+    check();
+    return () => ro.disconnect();
+  }, [t]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 4);
     on();
@@ -66,10 +78,11 @@ export function SiteHeader() {
       </a>
       <div className="mx-auto flex h-full max-w-7xl items-center gap-4 px-6 lg:px-8">
         <Logo />
-        <nav className="ml-4 hidden items-center gap-0.5 xl:flex" aria-label={t("aria_nav_main")}>
+        <nav ref={navRef} className={cn("ml-4 hidden min-w-0 flex-1 items-center gap-0.5 overflow-hidden xl:flex", collapsed && "invisible")}
+          aria-hidden={collapsed || undefined} aria-label={t("aria_nav_main")}>
           <Suspense><NavLinks /></Suspense>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <LangSelect className="hidden sm:inline-flex" />
           <ThemeToggle />
           <Button asChild className="hidden h-9 rounded-full px-4 sm:inline-flex">
@@ -79,7 +92,7 @@ export function SiteHeader() {
           </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="size-9 rounded-full xl:hidden" aria-label={t("open_menu")}>
+              <Button variant="outline" size="icon" className={cn("size-9 rounded-full", !collapsed && "xl:hidden")} aria-label={t("open_menu")}>
                 <Menu className="size-4" />
               </Button>
             </SheetTrigger>

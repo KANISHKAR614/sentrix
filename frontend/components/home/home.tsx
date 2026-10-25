@@ -18,7 +18,7 @@ export function Home() {
   return (
     <div className="bg-hero-glow flex min-h-screen flex-col">
       <SiteHeader />
-      <main id="content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 py-6">
+      <main id="content" className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-6 py-4">
         <div className="text-center">
           <h1 className="text-[2.75rem] leading-[3rem] font-semibold tracking-[-0.02em] sm:text-display">
             <Wordmark />

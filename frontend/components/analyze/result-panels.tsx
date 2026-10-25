@@ -1,6 +1,5 @@
 "use client";
 
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -30,13 +29,14 @@ import {
   ShoppingBag,
   Store,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { SectionCard, VERDICT_STYLE, VerdictBadge, pct } from "@/components/app/common";
 import { useLang } from "@/components/lang";
 import type { AnalyzeResult, Evidence, UrlResult } from "@/lib/api";
 import type { TKey } from "@/lib/i18n";
 import type { ScoreAdjustment } from "@/lib/api";
 import { LEGIT_KINDS, categoryText, evidenceDetail, evidenceLabel, explanation } from "@/lib/render";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 export const EVIDENCE_ICON: Record<string, LucideIcon> = {
@@ -116,13 +116,22 @@ function ScoreBreakdownList({ r }: { r: AnalyzeResult }) {
 }
 
 function Gauge({ value, color }: { value: number; color: string }) {
-  const mv = useMotionValue(0);
-  const display = useTransform(mv, (v) => `${Math.round(v * 100)}%`);
-  const dash = useTransform(mv, (v) => `${v * 251.3} 251.3`);
+  // counts up from 0 over 0.9s, ease-out (instant with reduced motion)
+  const reduce = useReducedMotion();
+  const [anim, setAnim] = useState(0);
+  const v = reduce ? value : anim;
   useEffect(() => {
-    const c = animate(mv, value, { duration: 0.9, ease: "easeOut" });
-    return () => c.stop();
-  }, [mv, value]);
+    if (reduce) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / 900);
+      setAnim(value * (1 - (1 - k) ** 3));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, reduce]);
   return (
     <div className="relative mx-auto aspect-[2/1.15] w-full max-w-[260px]">
       <svg viewBox="0 0 200 115" className="size-full" aria-hidden>
@@ -132,10 +141,10 @@ function Gauge({ value, color }: { value: number; color: string }) {
           const a = Math.PI * (1 - p);
           return <line key={p} x1={100 + 66 * Math.cos(a)} y1={100 - 66 * Math.sin(a)} x2={100 + 94 * Math.cos(a)} y2={100 - 94 * Math.sin(a)} stroke="var(--card)" strokeWidth="3" />;
         })}
-        <motion.path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" style={{ strokeDasharray: dash }} />
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={color} strokeWidth="16" strokeLinecap="round" style={{ strokeDasharray: `${v * 251.3} 251.3` }} />
       </svg>
       <div className="absolute inset-x-0 bottom-1 text-center">
-        <motion.div className="text-4xl font-bold tabular-nums tracking-tight">{display}</motion.div>
+        <div className="text-4xl font-bold tabular-nums tracking-tight">{Math.round(v * 100)}%</div>
       </div>
     </div>
   );

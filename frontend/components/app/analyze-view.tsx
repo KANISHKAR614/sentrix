@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowRightLeft, MessageSquareText, Network, ScanSearch, ShoppingBag, type LucideIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -22,11 +21,11 @@ import { type HistoryItem, clearOpenItem, isShoppingItem, openInAnalyze, peekOpe
 import type { TKey } from "@/lib/i18n";
 import { apiErrorText } from "@/lib/render";
 import { simpleMessage } from "@/lib/simple";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 export type Variant = "page" | "home";
 
-const fadeUp = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.2, ease: "easeOut" as const } };
 
 /** Scroll a freshly arrived result into view (instantly when the user prefers reduced motion). */
 function useScrollIntoView<T>(value: T | null, ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
@@ -219,7 +218,7 @@ function MessagePanel({ variant, active, seed, initial, onTextChange, otherText,
             {m.isPending ? (
               <Skeleton className="h-80 rounded-2xl" aria-busy="true" />
             ) : result ? (
-              <motion.div key={result.id} data-testid="message-result" {...fadeUp} className="space-y-6">
+              <div key={result.id} data-testid="message-result" className="animate-fade-up space-y-6">
                 <PageNotice r={result} pending={m.isPending} onAnalyseAnyway={() => last && m.mutate({ ...last, asMessage: true })}
                   onCheckOffer={last ? () => onCheckOffer(last.text) : undefined} />
                 {pageOnly ? (
@@ -233,7 +232,7 @@ function MessagePanel({ variant, active, seed, initial, onTextChange, otherText,
                   <MessageSimple r={result} technical={!home} />
                 )}
                 {home ? <HomeResultActions item={{ ...result, mode: "message" }} /> : !pageOnly && <HighlightedMessage r={result} />}
-              </motion.div>
+              </div>
             ) : home ? null : (
               <EmptyState icon={ScanSearch} title={t("empty_title")} subtitle={t("empty_sub")} />
             )}
@@ -313,10 +312,10 @@ function ShoppingPanel({ variant, active, seed, initial, onTextChange, otherText
             {sm.isPending ? (
               <Skeleton className="h-80 rounded-2xl" aria-busy="true" />
             ) : result ? (
-              <motion.div key={`${result.score}-${result.price}-${result.masked_text}`} data-testid="shopping-result" {...fadeUp} className="space-y-6">
+              <div key={`${result.score}-${result.price}-${result.masked_text}`} data-testid="shopping-result" className="animate-fade-up space-y-6">
                 <ShoppingOutcome r={result} pending={sm.isPending} onRecheck={recheck} />
                 {home && <HomeResultActions item={shoppingItem(result)} />}
-              </motion.div>
+              </div>
             ) : home ? null : (
               <EmptyState icon={ShoppingBag} title={t("shop_empty_title")} subtitle={t("shop_empty_sub")} />
             )}
@@ -374,12 +373,8 @@ function KindSwitch({ variant, kind, setKind }: { variant: Variant; kind: CheckK
   );
 }
 
-function Analyzer({ variant }: { variant: Variant }) {
+function Analyzer({ variant, kind, setKind }: { variant: Variant; kind: CheckKind; setKind: (k: CheckKind) => void }) {
   const { t } = useLang();
-  const sp = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const kind: CheckKind = sp.get("mode") === "shopping" ? "shopping" : "message";
   const [texts, setTexts] = useState<Record<CheckKind, string>>({ message: "", shopping: "" });
   const [seeds, setSeeds] = useState<Record<CheckKind, Seed | null>>({ message: null, shopping: null });
   // a History item opened from /history or from the home result (read once, on the first client render)
@@ -394,16 +389,6 @@ function Analyzer({ variant }: { variant: Variant }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
-  const setKind = useCallback(
-    (k: CheckKind) => {
-      const q = new URLSearchParams(sp.toString());
-      if (k === "shopping") q.set("mode", "shopping");
-      else q.delete("mode");
-      const qs = q.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    },
-    [sp, router, pathname],
-  );
   const onMsgText = useCallback((s: string) => setTexts((x) => (x.message === s ? x : { ...x, message: s })), []);
   const onShopText = useCallback((s: string) => setTexts((x) => (x.shopping === s ? x : { ...x, shopping: s })), []);
   const seed = (target: CheckKind, text: string, submit = false) =>
@@ -414,7 +399,7 @@ function Analyzer({ variant }: { variant: Variant }) {
       {variant === "page" && (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-h1">{t(kind === "shopping" ? "shop_title" : "analyze_title")}</h1>
+            <h1 className="text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.02em] sm:text-h1">{t(kind === "shopping" ? "shop_title" : "analyze_title")}</h1>
             <p className="mt-2 text-body text-muted-foreground">{t(kind === "shopping" ? "shop_sub" : "analyze_sub")}</p>
           </div>
           <KindSwitch variant={variant} kind={kind} setKind={setKind} />
@@ -430,10 +415,32 @@ function Analyzer({ variant }: { variant: Variant }) {
   );
 }
 
+/** Reads ?mode= from the URL; needs the Suspense boundary below. */
+function AnalyzerWithMode({ variant }: { variant: Variant }) {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const kind: CheckKind = sp.get("mode") === "shopping" ? "shopping" : "message";
+  const setKind = useCallback(
+    (k: CheckKind) => {
+      const q = new URLSearchParams(sp.toString());
+      if (k === "shopping") q.set("mode", "shopping");
+      else q.delete("mode");
+      const qs = q.toString();
+      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [sp, router, pathname],
+  );
+  return <Analyzer variant={variant} kind={kind} setKind={setKind} />;
+}
+
+const noop = () => {};
+
 export function AnalyzeView({ variant = "page" }: { variant?: Variant }) {
+  // the prerendered HTML is the real analyser in message mode (not a skeleton), so nothing jumps on load
   return (
-    <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
-      <Analyzer variant={variant} />
+    <Suspense fallback={<Analyzer variant={variant} kind="message" setKind={noop} />}>
+      <AnalyzerWithMode variant={variant} />
     </Suspense>
   );
 }

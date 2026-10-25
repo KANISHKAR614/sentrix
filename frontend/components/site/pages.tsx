@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import {
   ArrowRight, BrainCircuit, Database, ExternalLink, EyeOff, FileText, GraduationCap, Languages, Lock, Network, ScanSearch,
   ShieldCheck, ShoppingBag, Trash2, Upload, UserRound, type LucideIcon,
@@ -20,16 +19,17 @@ import { simpleMessage } from "@/lib/simple";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const fadeUp = (i = 0) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.22, ease: "easeOut" as const, delay: i * 0.04 } });
+// page-enter fade in CSS (not JS), so text is painted before hydration
+const fadeUp = (i = 0) => ({ style: { animationDelay: `${i * 40}ms` } });
 
 export function PageHeader({ title, sub, children }: { title: TKey; sub: TKey; children?: React.ReactNode }) {
   const { t } = useLang();
   return (
-    <motion.header {...fadeUp()} className="max-w-3xl">
-      <h1 className="text-h1">{t(title)}</h1>
+    <header className="animate-fade-up max-w-3xl">
+      <h1 className="text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.02em] sm:text-h1">{t(title)}</h1>
       <p className="mt-3 text-body text-muted-foreground">{t(sub)}</p>
       {children}
-    </motion.header>
+    </header>
   );
 }
 
@@ -68,9 +68,9 @@ export function FeaturesPage() {
           );
           const cls = "block h-full rounded-2xl border bg-card p-6 shadow-soft transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-border-strong hover:shadow-glow";
           return (
-            <motion.div key={f.title} {...fadeUp(i)}>
+            <div key={f.title} {...fadeUp(i)} className="animate-fade-up">
               {f.href ? <Link href={f.href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}
-            </motion.div>
+            </div>
           );
         })}
       </section>
@@ -127,13 +127,13 @@ export function HowPage() {
         {/* the connecting line: vertical on phones, horizontal from md */}
         <span aria-hidden className="absolute left-[21px] top-2 bottom-2 w-px bg-border-strong md:left-6 md:right-6 md:top-[22px] md:bottom-auto md:h-px md:w-auto" />
         {STEPS.map((s, i) => (
-          <motion.li key={s.title} {...fadeUp(i)} className="relative flex gap-4 md:flex-col">
+          <li key={s.title} {...fadeUp(i)} className="animate-fade-up relative flex gap-4 md:flex-col">
             <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-2 border-primary bg-background text-small font-semibold text-primary tabular-nums">{i + 1}</span>
             <div>
               <h2 className="flex items-center gap-2 text-h3"><s.icon className="size-5 text-brand-cyan" aria-hidden /> {t(s.title)}</h2>
               <p className="mt-2 text-small text-muted-foreground">{t(s.desc)}</p>
             </div>
-          </motion.li>
+          </li>
         ))}
       </ol>
       <section aria-labelledby="decides" className="grid gap-8 lg:grid-cols-12">
@@ -170,7 +170,7 @@ export function LanguagesPage() {
           const a = analysis(l);
           const ev = evaluated(l);
           return (
-            <motion.li key={l} {...fadeUp(i)} className="rounded-2xl border bg-card p-6 shadow-soft">
+            <li key={l} {...fadeUp(i)} className="animate-fade-up rounded-2xl border bg-card p-6 shadow-soft">
               <div lang={l} className="text-h2">{NATIVE_NAME[l]}</div>
               <div className="text-small text-muted-foreground">{t(`lang_name_${l}` as TKey)}</div>
               <dl className="mt-5 space-y-3 text-small">
@@ -179,7 +179,7 @@ export function LanguagesPage() {
                 <div><dt className="text-caption text-subtle">{t("ls_col_eval")}</dt>
                   <dd className={cn(ev.done ? "font-medium" : "text-muted-foreground")}>{q.isLoading ? "…" : ev.text}</dd></div>
               </dl>
-            </motion.li>
+            </li>
           );
         })}
       </ul>

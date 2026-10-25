@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { BarChart3, Cpu, Database, FlaskConical, Grid3x3, Languages, Layers, RefreshCw, ServerOff, ShoppingBag, Target, Gauge } from "lucide-react";
 import { useState } from "react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import dynamic from "next/dynamic";
 import { EmptyState, MeasuredEn, SectionCard, StatTile, pct } from "@/components/app/common";
 import { LanguageSupport } from "@/components/app/language-support";
 import { PipelineEval, ScoringRule } from "@/components/app/pipeline-eval";
@@ -14,6 +14,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { type Metrics, type Scores, getMetrics } from "@/lib/api";
 import type { TKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+// recharts is large: load it only on this page, after the numbers are on screen
+const CompareBars = dynamic(() => import("@/components/app/compare-bars").then((m) => m.CompareBars), {
+  ssr: false,
+  loading: () => <Skeleton className="size-full rounded-xl" />,
+});
 
 type MetricKey = "f1" | "precision" | "recall" | "accuracy";
 const METRIC_LABEL: Record<MetricKey, TKey> = { f1: "m_f1", precision: "m_precision", recall: "m_recall", accuracy: "m_accuracy" };
@@ -26,24 +32,6 @@ function roleKey(key: string): TKey {
   if (key === "features") return "m_role_url";
   if (key === "ham_links") return "m_role_ham_links";
   return "m_role_custom";
-}
-
-function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: { name?: string; value?: number; color?: string }[]; label?: string }) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
-      <div className="mb-1 font-medium">{label}</div>
-      {payload
-        .filter((p) => p.value != null)
-        .map((p) => (
-          <div key={p.name} className="flex items-center gap-2">
-            <span className="size-2.5 rounded-sm" style={{ background: p.color }} aria-hidden />
-            <span className="text-muted-foreground">{p.name}</span>
-            <span className="ml-auto pl-3 font-medium tabular-nums">{pct(p.value)}</span>
-          </div>
-        ))}
-    </div>
-  );
 }
 
 function CompareChart({ m }: { m: Metrics }) {
@@ -86,18 +74,7 @@ function CompareChart({ m }: { m: Metrics }) {
       }
     >
       <div className="h-72">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} barGap={2} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="slice" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-            <YAxis domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.6 }} />
-            <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-            {series.map((s) => (
-              <Bar key={s.key} dataKey={s.key} name={s.name} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
+        <CompareBars rows={rows} series={series} />
       </div>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("view_table")}</summary>
@@ -184,11 +161,19 @@ function ScoreRow({ name, s }: { name: string; s?: Scores }) {
 export function MetricsView() {
   const { t } = useLang();
   const q = useQuery({ queryKey: ["metrics"], queryFn: getMetrics });
+  // the title is static, so it is painted at once instead of waiting for the API
+  const header = (
+    <div>
+      <h1 className="text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.02em] sm:text-h1">{t("metrics_title")}</h1>
+      <p className="mt-2 text-body text-muted-foreground">{t("metrics_sub")}</p>
+      <MeasuredEn className="mt-3" />
+    </div>
+  );
 
   if (q.isLoading)
     return (
       <div className="space-y-6" aria-busy="true">
-        <Skeleton className="h-10 w-64" />
+        {header}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-24 rounded-2xl" />
@@ -199,11 +184,14 @@ export function MetricsView() {
     );
   if (q.isError || !q.data)
     return (
-      <EmptyState icon={ServerOff} title={t("metrics_offline")} subtitle={t("err_network")}>
-        <Button variant="outline" className="mt-2 h-10 rounded-xl px-4" onClick={() => q.refetch()}>
-          <RefreshCw /> {t("retry")}
-        </Button>
-      </EmptyState>
+      <div className="space-y-6">
+        {header}
+        <EmptyState icon={ServerOff} title={t("metrics_offline")} subtitle={t("err_network")}>
+          <Button variant="outline" className="mt-2 h-10 rounded-xl px-4" onClick={() => q.refetch()}>
+            <RefreshCw /> {t("retry")}
+          </Button>
+        </EmptyState>
+      </div>
     );
 
   const m = q.data;
@@ -213,11 +201,7 @@ export function MetricsView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-h1">{t("metrics_title")}</h1>
-        <p className="mt-2 text-body text-muted-foreground">{t("metrics_sub")}</p>
-        <MeasuredEn className="mt-3" />
-      </div>
+      {header}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label={t("m_f1")} value={pct(lr.overall.f1)} icon={Target} hint={t("model_lr")} />

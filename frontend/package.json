@@ -17,7 +17,6 @@
     "cn": "^0.5.0",
     "cytoscape": "^3.34.4",
     "cytoscape-fcose": "^2.2.0",
-    "framer-motion": "^14.3.0",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.59.0",

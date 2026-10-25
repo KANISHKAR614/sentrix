@@ -341,6 +341,7 @@
   "ls_col_ui": "Interface",
   "ls_col_analysis": "Message analysis",
   "ls_col_eval": "Evaluated",
+  "ls_col_test_set": "Test set",
   "ls_ui_source": "Source text",
   "ls_ui_draft": "Machine-drafted — needs native review",
   "ls_ui_reviewed": "Reviewed",

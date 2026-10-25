@@ -90,7 +90,7 @@
   --input: rgb(15 23 42 / 0.16);
   --ring: #0891b2;
   --brand: #0e7490;
-  --brand-cyan: #0891b2;
+  --brand-cyan: #0e7490; /* #0891b2 is only 3.7:1 on white; cyan text needs AA */
   --surface: #f8fafc;
   --scam: #e11d48;
   --scam-soft: #fff1f2;
@@ -172,6 +172,8 @@
 @utility text-body { font-size: 1rem; line-height: 1.625rem; }
 @utility text-small { font-size: 0.875rem; line-height: 1.375rem; }
 @utility text-caption { font-size: 0.75rem; line-height: 1.125rem; }
+@utility animate-fade-up { animation: sx-fade-up 220ms ease-out both; }
+@keyframes sx-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @utility shadow-glow { box-shadow: var(--glow); }
 /* the one soft glow allowed behind the hero (no grid, no pattern) */
 @utility bg-hero-glow { background: radial-gradient(60rem 28rem at 50% -8rem, rgb(34 211 238 / 0.10), transparent 70%); }
@@ -179,6 +181,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* long Tamil / Malayalam words must wrap instead of pushing the page sideways */
+  h1, h2, h3, h4, p, li, dd, dt, label, a, button {
+    overflow-wrap: break-word;
   }
   body {
     @apply bg-background text-foreground;
@@ -215,7 +221,7 @@ html[lang] { font-family: var(--font-sans); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 @media print {
