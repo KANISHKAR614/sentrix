@@ -321,7 +321,7 @@ export type ShoppingVerdict = "fake" | "careful" | "ok";
 export interface ShoppingResult {
   verdict: ShoppingVerdict;
   score: number;
-  main: "price_far_below" | "price_below" | "payment" | "link" | "fake" | "careful" | "ok";
+  main: "price_far_below" | "price_usual" | "price_below" | "payment" | "link" | "fake" | "careful" | "ok";
   product: string | null;
   brand: string | null;
   category: string | null;

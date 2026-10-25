@@ -40,7 +40,7 @@ def test_product_and_category_matching():
 
 
 def test_price_ratio():
-    far = check_offer("Apple iPhone 17 brand new ₹2,999", [])
+    far = check_offer("Apple iPhone 17 brand new ₹19,999", [])
     assert "price_far_below" in kinds(far) and far["ratio"] < 0.3 and far["reference"]["source"]
     mid = check_offer("Apple iPhone 17 brand new ₹45,000", [])
     assert "price_below" in kinds(mid)
@@ -50,7 +50,7 @@ def test_price_ratio():
 
 def test_brand_price_plus_payment_flags_is_likely_fake():
     r = check_offer("iPhone 17 sealed box only ₹4,999. UPI only, no COD. DM to order. Pay to deals99@ybl", [])
-    assert {"price_far_below", "payment", "personal_payee", "dm_to_order", "price_and_payment"} <= kinds(r)
+    assert {"price_impossible", "payment", "personal_payee", "dm_to_order", "price_and_payment"} <= kinds(r)
     assert r["verdict"] == "fake" and r["score"] >= FAKE_AT
 
 
@@ -92,4 +92,13 @@ def test_shopping_page_handoff(client):
     a = client.post("/api/analyze", json={"text": page}).json()
     assert a["page_detected"] and not a["page_detected"]["message_analyzed"]
     s = client.post("/api/shopping-check", json={"text": page}).json()
-    assert s["product"] == "iPhone 17" and "price_far_below" in kinds(s)
+    assert s["product"] == "iPhone 17" and "price_impossible" in kinds(s)
+
+
+def test_impossible_price_alone_is_likely_fake():
+    r = check_offer("Apple iPhone 17 brand new ₹2,999", [])
+    assert "price_impossible" in kinds(r) and r["verdict"] == "fake" and r["score"] >= FAKE_AT
+    on_screen = check_offer("Amazon's Choice Apple iPhone 17 ₹2,999 Add to Cart", [])  # marketplace credit cannot undo it
+    assert on_screen["verdict"] == "fake" and "impossible_floor" in kinds(on_screen)
+    ten = check_offer("Apple iPhone 17 ₹15,000", [])  # 15% of the reference: strong flag, not the floor rule
+    assert "price_far_below" in kinds(ten) and "price_impossible" not in kinds(ten)

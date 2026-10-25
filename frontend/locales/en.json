@@ -531,11 +531,15 @@
   "sh_info_link_risky": "Link {url}: link model {pct}%.",
   "sh_info_link_lookalike": "{domain} uses the name {brand} but is not its official site.",
   "sh_info_link_no_https": "Link {url} has no HTTPS.",
-  "sh_rule": "Points: price under 30% of usual +45, 30–60% +25 (well-known brands only); UPI only / pay in advance / no COD +15 each (max 30); personal UPI ID or number +20; DM/WhatsApp to order +15; low price with payment red flags +15; urgency +10; risky link up to +25; official shop link −30; marketplace app seen −15. 60+ = Likely fake offer, 30–59 = Be careful.",
+  "sh_rule": "Points: price under 30% of usual +45, 30–60% +25 (well-known brands only); UPI only / pay in advance / no COD +15 each (max 30); personal UPI ID or number +20; DM/WhatsApp to order +15; low price with payment red flags +15; urgency +10; risky link up to +25; official shop link −30; marketplace app seen −15. 60+ = Likely fake offer, 30–59 = Be careful. Under 10% of usual = +60 and at least 60 on its own. Brand price data: under half of the usual lowest price +45.",
   "sh_disclaimer": "This is a warning, not proof. We never say a seller is definitely a scammer.",
   "m_shop_title": "Shopping Scam Check",
   "m_shop_sub": "Prototype — rule-based, not yet evaluated",
   "m_shop_none": "No shopping test data yet.",
   "m_shop_few": "Not enough real examples yet: {fake} fake, {genuine} genuine (need {min} of each).",
-  "m_shop_prf": "Precision {p} · Recall {r} · F1 {f} (verdict \"Likely fake offer\")"
+  "m_shop_prf": "Precision {p} · Recall {r} · F1 {f} (verdict \"Likely fake offer\")",
+  "sh_adj_price_impossible": "Price under 10% of the usual price",
+  "sh_adj_impossible_floor": "Impossible price: at least 60",
+  "sh_adj_price_far_below_usual": "Price under half of the usual lowest price",
+  "sh_main_price_usual": "{item} usually sells for at least {usual} even on sale. {price} is far too cheap."
 }

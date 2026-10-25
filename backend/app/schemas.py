@@ -209,7 +209,7 @@ class ShoppingRequest(BaseModel):
 
 
 class ShoppingAdjustment(BaseModel):
-    kind: Literal["price_far_below", "price_below", "payment", "personal_payee", "dm_to_order", "price_and_payment",
+    kind: Literal["price_impossible", "impossible_floor", "price_far_below", "price_far_below_usual", "price_below", "payment", "personal_payee", "dm_to_order", "price_and_payment",
                   "urgency", "shop_link", "official_link", "marketplace_screen"]
     points: float
     params: dict[str, str] = {}
@@ -231,7 +231,7 @@ class ShoppingReference(BaseModel):
 class ShoppingResponse(BaseModel):
     verdict: Literal["fake", "careful", "ok"]
     score: float
-    main: Literal["price_far_below", "price_below", "payment", "link", "fake", "careful", "ok"]
+    main: Literal["price_far_below", "price_usual", "price_below", "payment", "link", "fake", "careful", "ok"]
     product: Optional[str] = None
     brand: Optional[str] = None
     category: Optional[str] = None

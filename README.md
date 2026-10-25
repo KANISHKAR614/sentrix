@@ -352,7 +352,9 @@ optional shop link, and adds fixed points that were set before testing:
 
 | Check | Points |
 |---|---|
+| Well-known brand / listed product at < 10% of its reference price: impossible, *Likely fake offer* on its own (total at least 60) | +60 |
 | Well-known brand / listed product at < 30% of its genuine low price | +45 |
+| Brand + category statistics (6B): < 50% of the genuine low (10th-percentile) price | +45 |
 | … at 30–60% | +25 |
 | UPI only, pay in advance, no Cash on Delivery | +15 each (max 30) |
 | Pay to a personal number or UPI ID | +20 |

@@ -27,6 +27,8 @@ DATA_DIR = APP_DIR.parent / "data"
 # ---------------------------------------------------------------------------------------------- weights (points)
 PRICE_FAR_BELOW = 45     # well-known brand at < 30% of its genuine low price
 PRICE_BELOW = 25         # ... at 30-60%
+PRICE_IMPOSSIBLE = 60    # ... at < 10%: "Likely fake offer" on its own (also a floor: the total is at least FAKE_AT)
+STATS_FAR_BELOW = 45     # brand + category statistics (6B): < 50% of the genuine low (10th percentile) price
 URGENCY = 10             # "only 2 left", "today only" (a countdown timer alone counts 0: marketplaces show them)
 PAYMENT_EACH = 15        # UPI only / pay in advance / no Cash on Delivery ...
 PAYMENT_CAP = 30         # ... at most this much together
@@ -38,8 +40,11 @@ OFFICIAL_LINK = -30      # every link on a verified official marketplace / brand
 MARKETPLACE_SCREEN = -15  # the screenshot shows a known marketplace app but there is no link (screenshots can be faked)
 FAKE_AT, CAREFUL_AT = 60, 30
 FAR_RATIO, LOW_RATIO = 0.30, 0.60
+IMPOSSIBLE_RATIO = 0.10
+STATS_FAR_RATIO = 0.50
 
-WEIGHTS = {"price_far_below": PRICE_FAR_BELOW, "price_below": PRICE_BELOW, "urgency": URGENCY,
+WEIGHTS = {"price_far_below": PRICE_FAR_BELOW, "price_below": PRICE_BELOW, "price_impossible": PRICE_IMPOSSIBLE,
+           "stats_far_below": STATS_FAR_BELOW, "urgency": URGENCY,
            "payment_each": PAYMENT_EACH, "payment_cap": PAYMENT_CAP, "personal_payee": PERSONAL_PAYEE,
            "dm_to_order": DM_TO_ORDER, "price_and_payment": PRICE_AND_PAYMENT, "link_max": LINK_MAX,
            "official_link": OFFICIAL_LINK, "marketplace_screen": MARKETPLACE_SCREEN,
@@ -282,12 +287,16 @@ def check_offer(text: str, url_results: list[dict]) -> dict:
     price_flag = False
     if ref and pr.price and not pr.unclear:
         ratio = pr.price / ref["genuine_low"]
-        if ratio < FAR_RATIO:
+        if ratio < IMPOSSIBLE_RATIO:
+            adj.append({"kind": "price_impossible", "points": PRICE_IMPOSSIBLE})
+        elif ref["kind"] == "brand_stats":
+            if ratio < STATS_FAR_RATIO:
+                adj.append({"kind": "price_far_below_usual", "points": STATS_FAR_BELOW})
+        elif ratio < FAR_RATIO:
             adj.append({"kind": "price_far_below", "points": PRICE_FAR_BELOW})
-            price_flag = True
         elif ratio < LOW_RATIO:
             adj.append({"kind": "price_below", "points": PRICE_BELOW})
-            price_flag = True
+        price_flag = bool(adj)
 
     pay = [k for k, rx in PAYMENT_FLAGS.items() if rx.search(flat)]
     if pay:
@@ -327,10 +336,14 @@ def check_offer(text: str, url_results: list[dict]) -> dict:
             adj.append({"kind": "marketplace_screen", "points": MARKETPLACE_SCREEN, "params": {"site": marketplace}})
 
     raw = sum(a["points"] for a in adj)
+    if ratio is not None and ratio < IMPOSSIBLE_RATIO and raw < FAKE_AT:  # an impossible price is enough on its own
+        adj.append({"kind": "impossible_floor", "points": round(FAKE_AT - raw, 1)})
+        raw = FAKE_AT
     score = max(0, min(100, raw))
     verdict = "fake" if score >= FAKE_AT else "careful" if score >= CAREFUL_AT else "ok"
     if price_flag:
-        main = "price_far_below" if ratio is not None and ratio < FAR_RATIO else "price_below"
+        far = ratio is not None and (ratio < FAR_RATIO or (ref["kind"] == "brand_stats" and ratio < STATS_FAR_RATIO))
+        main = ("price_usual" if ref["kind"] == "brand_stats" else "price_far_below") if far else "price_below"
     elif payment_any:
         main = "payment"
     elif link_pts:
