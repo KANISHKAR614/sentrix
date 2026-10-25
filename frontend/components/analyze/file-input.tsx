@@ -149,8 +149,9 @@ const WARNING_TEXT: Record<ExtractWarning, { key: TKey; tone: "warn" | "info" }>
 const SOURCE_KEY = { txt: "ex_src_txt", eml: "ex_src_eml", pdf: "ex_src_pdf", image: "ex_src_image" } as const;
 
 /** Drop zone, then (after reading) the review box: raw extracted text the user can correct before analysis. */
-export function ExtractPanel({ kind, ex, onFile, textField, error }: {
+export function ExtractPanel({ kind, ex, onFile, textField, error, idPrefix = "sx" }: {
   kind: FileKind;
+  idPrefix?: string;
   ex: ReturnType<typeof useExtraction>;
   onFile: (f: File) => void;
   textField: React.ComponentProps<"textarea">;
@@ -234,14 +235,14 @@ export function ExtractPanel({ kind, ex, onFile, textField, error }: {
           <img src={state.previewUrl} alt={t("ex_preview_alt")} className="max-h-48 w-auto max-w-full shrink-0 self-start rounded-lg border object-contain sm:max-w-[40%]" />
         )}
         <div className="min-w-0 flex-1">
-          <label htmlFor="sx-input" className="block text-sm font-medium">{t("ex_text_label")}</label>
-          <p id="sx-review-note" className="mt-0.5 text-xs text-muted-foreground">{t("ex_review_note")}</p>
+          <label htmlFor={`${idPrefix}-input`} className="block text-sm font-medium">{t("ex_text_label")}</label>
+          <p id={`${idPrefix}-review-note`} className="mt-0.5 text-xs text-muted-foreground">{t("ex_review_note")}</p>
           <textarea
-            id="sx-input"
+            id={`${idPrefix}-input`}
             {...textField}
             rows={6}
             aria-invalid={!!error}
-            aria-describedby={error ? "sx-input-err sx-review-note" : "sx-review-note"}
+            aria-describedby={error ? `${idPrefix}-err ${idPrefix}-review-note` : `${idPrefix}-review-note`}
             className="mt-2 block min-h-32 w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm leading-relaxed shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-scam"
           />
         </div>

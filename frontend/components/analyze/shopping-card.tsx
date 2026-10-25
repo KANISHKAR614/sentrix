@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertOctagon, AlertTriangle, ChevronDown, ShieldCheck, ShoppingBag } from "lucide-react";
+import { AlertOctagon, AlertTriangle, ChevronDown, PencilLine, RefreshCw, ScanEye, ShieldCheck, ShoppingBag } from "lucide-react";
+import { useState } from "react";
 import { useLang } from "@/components/lang";
 import type { ShoppingResult, ShoppingVerdict } from "@/lib/api";
 import { hasKey, type TKey } from "@/lib/i18n";
@@ -96,5 +97,81 @@ export function ShoppingCard({ r }: { r: ShoppingResult }) {
         <p className="text-xs text-muted-foreground">{t("sh_disclaimer")}</p>
       </div>
     </section>
+  );
+}
+
+/** Editable Product / Price fields, sent back in front of the original text ("Check again"). */
+function OfferFix({ needProduct, needPrice, note, pending, onRecheck }: {
+  needProduct: boolean; needPrice: boolean; note: TKey; pending: boolean; onRecheck: (product: string, price: string) => void;
+}) {
+  const { t } = useLang();
+  const [product, setProduct] = useState("");
+  const [price, setPrice] = useState("");
+  const ready = (needProduct && product.trim()) || (needPrice && price.trim());
+  return (
+    <form data-testid="offer-fix" className="space-y-3 rounded-2xl border border-warn/40 bg-card p-5 shadow-soft"
+      onSubmit={(e) => { e.preventDefault(); if (ready && !pending) onRecheck(product, price); }}>
+      <p className="flex gap-2 text-sm font-medium">
+        <PencilLine className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+        {t(note)}
+      </p>
+      <div className="grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
+        {needProduct && (
+          <label className="block text-sm">
+            <span className="text-muted-foreground">{t("offer_product")}</span>
+            <input value={product} onChange={(e) => setProduct(e.target.value)} maxLength={120} name="product"
+              className="mt-1 block h-10 w-full rounded-xl border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          </label>
+        )}
+        {needPrice && (
+          <label className="block text-sm">
+            <span className="text-muted-foreground">{t("offer_price")}</span>
+            <input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.,₹]/g, ""))} inputMode="decimal" maxLength={12} name="price"
+              className="mt-1 block h-10 w-full rounded-xl border bg-background px-3 text-sm tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          </label>
+        )}
+        <button type="submit" disabled={!ready || pending}
+          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50">
+          <RefreshCw className="size-4" aria-hidden /> {t("offer_check_again")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The shopping result with its "couldn't read" states:
+ *  - no product/brand AND no price: no verdict, only "We couldn't read this clearly" + both fields;
+ *  - price missing: the verdict, plus fields to type the price (and the product if unknown);
+ *  - price found but product unknown: the verdict, plus a product field to check the price.
+ */
+export function ShoppingOutcome({ r, pending, onRecheck }: { r: ShoppingResult; pending: boolean; onRecheck: (product: string, price: string) => void }) {
+  const { t } = useLang();
+  const priceMissing = r.price == null || r.price_unclear;
+  const productMissing = !r.product && !r.brand;
+  if (priceMissing && productMissing)
+    return (
+      <div className="space-y-4">
+        <section data-testid="offer-unreadable" className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6" aria-live="polite">
+          <div className="flex items-start gap-3">
+            <ScanEye className="mt-1 size-7 shrink-0 text-warn" aria-hidden />
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight">{t("offer_unreadable_title")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("offer_unreadable_body")}</p>
+            </div>
+          </div>
+        </section>
+        <OfferFix needProduct needPrice note="offer_type_both" pending={pending} onRecheck={onRecheck} />
+      </div>
+    );
+  return (
+    <div className="space-y-4">
+      <ShoppingCard r={r} />
+      {priceMissing ? (
+        <OfferFix needProduct={productMissing} needPrice note="offer_need_price" pending={pending} onRecheck={onRecheck} />
+      ) : productMissing ? (
+        <OfferFix needProduct needPrice={false} note="offer_need_product" pending={pending} onRecheck={onRecheck} />
+      ) : null}
+    </div>
   );
 }

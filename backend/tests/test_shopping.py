@@ -102,3 +102,8 @@ def test_impossible_price_alone_is_likely_fake():
     assert on_screen["verdict"] == "fake" and "impossible_floor" in kinds(on_screen)
     ten = check_offer("Apple iPhone 17 ₹15,000", [])  # 15% of the reference: strong flag, not the floor rule
     assert "price_far_below" in kinds(ten) and "price_impossible" not in kinds(ten)
+
+
+def test_shopping_response_carries_masked_text(client):
+    b = client.post("/api/shopping-check", json={"text": "Nike shoes ₹549 call 9876543210"}).json()
+    assert "9876543210" not in b["masked_text"] and "Nike" in b["masked_text"]

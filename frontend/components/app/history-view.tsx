@@ -6,12 +6,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
-import { openInAnalyze } from "@/components/app/analyze-view";
 import { EmptyState, SectionCard, StatTile, VerdictBadge, pct } from "@/components/app/common";
 import { useLang } from "@/components/lang";
 import { Button } from "@/components/ui/button";
-import type { AnalyzeResult, Verdict } from "@/lib/api";
-import { HISTORY_EVENT, type HistoryItem, clearHistory, loadHistory } from "@/lib/history";
+import type { Verdict } from "@/lib/api";
+import { HISTORY_EVENT, type HistoryItem, clearHistory, isShoppingItem, loadHistory, openInAnalyze } from "@/lib/history";
 import { evidenceLabel, verdictText } from "@/lib/render";
 
 // stable snapshot cache for useSyncExternalStore
@@ -40,6 +39,12 @@ function subscribe(cb: () => void) {
   };
 }
 
+/** a shopping verdict shown on the same three-step scale as messages */
+const SHOP_TO_VERDICT = { fake: "scam", careful: "suspicious", ok: "safe" } as const;
+const itemVerdict = (i: HistoryItem): Verdict => (isShoppingItem(i) ? SHOP_TO_VERDICT[i.result.verdict] : i.verdict);
+const itemText = (i: HistoryItem) => (isShoppingItem(i) ? i.masked_text : i.report.masked_text);
+const itemProb = (i: HistoryItem) => (isShoppingItem(i) ? i.result.score / 100 : i.probability);
+
 const VERDICT_COLORS: Record<Verdict, string> = { scam: "var(--scam)", suspicious: "var(--warn)", safe: "var(--safe)" };
 
 function ChartTooltip({ active, payload }: { active?: boolean; payload?: { name?: string; value?: number; payload?: { label?: string } }[] }) {
@@ -60,14 +65,14 @@ export function HistoryView() {
 
   const counts = useMemo(() => {
     const c = { scam: 0, suspicious: 0, safe: 0 } as Record<Verdict, number>;
-    for (const i of items) c[i.verdict] += 1;
+    for (const i of items) c[itemVerdict(i)] += 1;
     return c;
   }, [items]);
 
   const evidenceData = useMemo(() => {
     const m = new Map<string, { label: string; count: number }>();
     for (const i of items)
-      for (const e of i.evidence) {
+      for (const e of isShoppingItem(i) ? [] : i.evidence) {
         const cur = m.get(e.kind) ?? { label: evidenceLabel(t, e), count: 0 };
         cur.count += 1;
         m.set(e.kind, cur);
@@ -81,10 +86,7 @@ export function HistoryView() {
     value: counts[v],
   }));
 
-  const open = (r: AnalyzeResult) => {
-    openInAnalyze(r);
-    router.push("/analyze");
-  };
+  const open = (i: HistoryItem) => router.push(openInAnalyze(i));
 
   return (
     <div className="space-y-6">
@@ -177,11 +179,14 @@ export function HistoryView() {
             <ul className="divide-y">
               {items.map((i) => (
                 <li key={i.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4">
-                  <VerdictBadge verdict={i.verdict} className="self-start sm:self-center" />
+                  <VerdictBadge verdict={itemVerdict(i)} className="self-start sm:self-center" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{i.report.masked_text}</p>
+                    <p className="truncate text-sm">
+                      {isShoppingItem(i) && <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 text-xs font-medium">{t("check_shopping")}</span>}
+                      {itemText(i)}
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                      {i.created_at.replace("T", " ").slice(0, 16)} · {pct(i.probability)} · {verdictText(t, i.verdict)}
+                      {i.created_at.replace("T", " ").slice(0, 16)} · {pct(itemProb(i))} · {isShoppingItem(i) ? t(`sh_verdict_${i.result.verdict}`) : verdictText(t, i.verdict)}
                     </p>
                   </div>
                   <Button variant="ghost" className="h-9 self-start rounded-lg px-3 sm:self-center" onClick={() => open(i)}>

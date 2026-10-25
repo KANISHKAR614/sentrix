@@ -240,7 +240,9 @@ def shopping_check(request: Request, body: ShoppingRequest):
     if url and any(c.isspace() for c in url):
         raise ApiError(400, "INVALID_URL")
     links = list(dict.fromkeys(find_urls(text)[:MAX_URLS] + ([url] if url else [])))
-    return check_offer(text + ("\n" + url if url else ""), [analyze_url(_models(), u) for u in links])
+    res = check_offer(text + ("\n" + url if url else ""), [analyze_url(_models(), u) for u in links])
+    res["masked_text"] = mask_text((text + ("\n" + url if url else "")).strip())
+    return res
 
 
 @app.get("/api/metrics", tags=["system"])

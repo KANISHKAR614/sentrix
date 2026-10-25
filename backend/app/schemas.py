@@ -242,6 +242,7 @@ class ShoppingResponse(BaseModel):
     reference: Optional[ShoppingReference] = None
     ratio: Optional[float] = None
     marketplace: Optional[str] = None
+    masked_text: str = Field("", description="the offer text, masked like the message report (for browser history)")
     adjustments: list[ShoppingAdjustment] = []
     info: list[ShoppingInfo] = []
     prototype: bool = True

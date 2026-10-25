@@ -332,6 +332,7 @@ export interface ShoppingResult {
   reference: { kind: "product" | "brand_stats"; label: string; genuine_low: number; source: string; checked_on: string } | null;
   ratio: number | null;
   marketplace: string | null;
+  masked_text?: string;
   adjustments: { kind: string; points: number; params: Record<string, string> }[];
   info: { kind: string; params: Record<string, string> }[];
   prototype: boolean;
