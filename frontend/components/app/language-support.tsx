@@ -11,7 +11,7 @@ import { LANGS, type Lang, NATIVE_NAME } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
 // Every cell comes from data: locale files (_reviewStatus), /api/health (translator) and /api/metrics.
-export function LanguageSupport({ m }: { m: Metrics }) {
+export function useLanguageStatus(m: Metrics | undefined) {
   const { t } = useLang();
   const health = useQuery({ queryKey: ["health"], queryFn: getHealth, refetchInterval: 15_000 });
   const review = useQuery({
@@ -20,7 +20,7 @@ export function LanguageSupport({ m }: { m: Metrics }) {
     staleTime: Infinity,
   });
   const tr = health.data?.translator;
-  const evals = m.language_eval ?? {};
+  const evals = m?.language_eval ?? {};
 
   const ui = (l: Lang) => {
     const s = review.data?.[l];
@@ -35,14 +35,20 @@ export function LanguageSupport({ m }: { m: Metrics }) {
     return l === "ta" ? { text: t("ls_an_tamil_rules"), tone: "warn" } : { text: t("ls_an_off"), tone: "warn" };
   };
   const evaluated = (l: Lang): { text: string; done: boolean } => {
-    if (l === "en") return { text: t("ls_ev_en", { n: m.dataset.text_test.toLocaleString() }), done: true };
+    if (l === "en") return { text: m ? t("ls_ev_en", { n: m.dataset.text_test.toLocaleString() }) : "…", done: !!m };
     const e = evals[l];
     if (e?.metrics?.f1 != null) return { text: t("ls_ev_yes", { f1: pct(e.metrics.f1), n: e.rows_used.toLocaleString() }), done: true };
     return { text: t("ls_ev_no"), done: false };
   };
+  return { ui, analysis, evaluated };
+}
+
+export function LanguageSupport({ m }: { m: Metrics }) {
+  const { t } = useLang();
+  const { ui, analysis, evaluated } = useLanguageStatus(m);
 
   return (
-    <SectionCard title={t("ls_title")} subtitle={t("ls_sub")} icon={Languages}>
+    <SectionCard title={t("ls_title")} subtitle={t("ls_sub")} icon={Languages} summary={t("m_sum_lang")}>
       {/* phones: one card per language so the Evaluated column is never scrolled off-screen */}
       <ul className="space-y-3 md:hidden">
         {LANGS.map((l) => {
@@ -99,7 +105,7 @@ export function LanguageSupport({ m }: { m: Metrics }) {
           </TableBody>
         </Table>
       </div>
-      {Object.values(evals)
+      {Object.values(m.language_eval ?? {})
         .filter((e) => e.lang !== "en")
         .map((e) => (
           <EvalDetail key={e.lang} e={e} />

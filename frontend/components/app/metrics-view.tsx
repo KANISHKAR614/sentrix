@@ -67,6 +67,7 @@ function CompareChart({ m }: { m: Metrics }) {
     <SectionCard
       title={t("m_compare")}
       subtitle={`${t("m_compare_sub")} · ${t("measured_en")}`}
+      summary={t("m_sum_compare")}
       icon={BarChart3}
       action={
         <div role="radiogroup" aria-label={t("m_metric")} className="inline-flex max-w-full flex-wrap rounded-lg bg-muted p-0.5 text-xs">
@@ -130,18 +131,19 @@ function ConfusionMatrix({ s }: { s: Scores }) {
   const [[tn, fp], [fn, tp]] = s.confusion_matrix;
   const max = Math.max(tn, fp, fn, tp, 1);
   // sequential blue ramp (light -> dark), text flips to white on dark cells
-  const ramp = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95"];
+  const ramp = ["#ecfeff", "#cffafe", "#a5f3fc", "#22d3ee", "#0891b2", "#0e7490"];
   const cell = (v: number, key: TKey) => {
     const idx = Math.min(ramp.length - 1, Math.floor((Math.sqrt(v / max)) * (ramp.length - 1)));
     return (
-      <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl p-2 text-center" style={{ background: ramp[idx], color: idx >= 3 ? "#ffffff" : "#0d1b33" }} title={`${t(key)}: ${v}`}>
+      <div className="flex aspect-[4/3] flex-col items-center justify-center rounded-xl p-2 text-center" style={{ background: ramp[idx], color: idx >= 4 ? "#ffffff" : "#0f172a" }} title={`${t(key)}: ${v}`}>
         <div className="text-2xl font-bold tabular-nums sm:text-3xl">{v.toLocaleString()}</div>
         <div className="max-w-full text-[11px] font-medium leading-tight opacity-90">{t(key)}</div>
       </div>
     );
   };
   return (
-    <SectionCard title={t("m_confusion")} subtitle={`${t("m_confusion_sub")} · ${t("measured_en")}`} icon={Grid3x3}>
+    <SectionCard title={t("m_confusion")} subtitle={`${t("m_confusion_sub")} · ${t("measured_en")}`} icon={Grid3x3}
+      summary={t("m_sum_confusion", { n: (tn + fp + fn + tp).toLocaleString(), fn: fn.toLocaleString(), fp: fp.toLocaleString() })}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2 text-xs [overflow-wrap:anywhere]">
         <div />
         <div className="text-center font-medium text-muted-foreground">
@@ -212,8 +214,8 @@ export function MetricsView() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">{t("metrics_title")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("metrics_sub")}</p>
+        <h1 className="text-h1">{t("metrics_title")}</h1>
+        <p className="mt-2 text-body text-muted-foreground">{t("metrics_sub")}</p>
         <MeasuredEn className="mt-3" />
       </div>
 
@@ -229,7 +231,7 @@ export function MetricsView() {
         <ConfusionMatrix s={lr.overall} />
       </div>
 
-      <SectionCard title={t("m_compare")} subtitle={t("measured_en")} icon={Target}>
+      <SectionCard title={t("m_compare")} subtitle={t("measured_en")} icon={Target} summary={t("m_sum_table")}>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -256,7 +258,7 @@ export function MetricsView() {
         </div>
       </SectionCard>
 
-      <SectionCard title={t("m_files")} icon={Database}>
+      <SectionCard title={t("m_files")} icon={Database} summary={t("m_sum_files")}>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -288,7 +290,7 @@ export function MetricsView() {
       </SectionCard>
 
       <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-        <SectionCard title={t("m_model_info")} icon={Cpu}>
+        <SectionCard title={t("m_model_info")} icon={Cpu} summary={t("m_sum_info")}>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             {[
               [t("m_version"), m.model_version],
@@ -318,7 +320,7 @@ export function MetricsView() {
 
       <LanguageSupport m={m} />
 
-      <SectionCard title={t("m_shop_title")} subtitle={t("m_shop_sub")} icon={ShoppingBag}>
+      <SectionCard title={t("m_shop_title")} subtitle={t("m_shop_sub")} icon={ShoppingBag} summary={t("m_sum_shop")}>
         {(() => {
           const s = m.shopping_eval;
           if (!s || s.n_fake + s.n_genuine === 0) return <p className="text-sm text-muted-foreground">{t("m_shop_none")}</p>;
@@ -332,7 +334,7 @@ export function MetricsView() {
         })()}
       </SectionCard>
 
-      <SectionCard title={t("m_real")} subtitle={t("m_real_sub")} icon={FlaskConical}>
+      <SectionCard title={t("m_real")} subtitle={t("m_real_sub")} icon={FlaskConical} summary={t("m_sum_real")}>
         {m.real_eval ? (
           <div className="space-y-4">
             <div className="overflow-x-auto">

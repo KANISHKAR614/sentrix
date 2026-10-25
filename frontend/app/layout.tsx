@@ -23,15 +23,20 @@ const telugu = Noto_Sans_Telugu({ variable: "--font-telugu", subsets: ["telugu"]
 const fontVars = [geistSans, geistMono, tamil, kannada, devanagari, malayalam, telugu].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: { default: "SENTRIX – AI-Powered Scam Detection", template: "%s · SENTRIX" },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: { default: "SENTRIX — scam message and fake-offer checker", template: "%s · SENTRIX" },
   description:
-    "Intelligent Scam Detection and Threat Intelligence Network: explainable scam scoring for SMS, e-mail and links, with the interface in six languages.",
+    "Paste a message, link or screenshot — SENTRIX tells you in plain words whether it looks like a scam or a fake shopping offer, and why. Six languages, nothing stored.",
+  applicationName: "SENTRIX",
+  authors: [{ name: "Kanishkar S" }],
+  openGraph: { type: "website", siteName: "SENTRIX", title: "SENTRIX — scam message and fake-offer checker" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#08111f" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#070b14" },
   ],
 };
 

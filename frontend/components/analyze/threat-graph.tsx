@@ -154,7 +154,6 @@ export function ThreatGraph({ r, shop }: { r?: AnalyzeResult; shop?: ShoppingRes
         elements,
         minZoom: 0.25,
         maxZoom: 3,
-        wheelSensitivity: 0.3,
         style: [
           {
             selector: "node",

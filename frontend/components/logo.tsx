@@ -1,32 +1,33 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+/** SENTRIX mark: a shield holding a small threat graph (one cyan node). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={cn("size-8", className)} aria-hidden>
-      <defs>
-        <linearGradient id="sx-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1a3a6b" />
-          <stop offset="1" stopColor="#0e7490" />
-        </linearGradient>
-      </defs>
-      <path d="M32 4 8 13v17c0 15 10.3 26.6 24 30 13.7-3.4 24-15 24-30V13L32 4z" fill="url(#sx-g)" />
-      <circle cx="32" cy="30" r="5" fill="#22d3ee" />
-      <circle cx="20" cy="22" r="3" fill="#fff" />
-      <circle cx="44" cy="22" r="3" fill="#fff" />
-      <circle cx="32" cy="46" r="3" fill="#fff" />
-      <path d="M20 22 32 30 44 22M32 30v16" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />
+    <svg viewBox="0 0 32 32" className={cn("size-8", className)} aria-hidden>
+      <path d="M16 2.5 4.5 7v8.2c0 7.1 4.9 12.6 11.5 14.3 6.6-1.7 11.5-7.2 11.5-14.3V7L16 2.5Z" className="fill-foreground/[0.06] stroke-foreground/70" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M10.5 11.5 16 15l5.5-3.5M16 15v7" className="stroke-foreground/70" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <circle cx="10.5" cy="11.5" r="1.8" className="fill-foreground/80" />
+      <circle cx="21.5" cy="11.5" r="1.8" className="fill-foreground/80" />
+      <circle cx="16" cy="22" r="1.8" className="fill-foreground/80" />
+      <circle cx="16" cy="15" r="2.6" className="fill-brand-cyan" />
     </svg>
+  );
+}
+
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={cn("font-semibold tracking-tight", className)}>
+      SENTR<span className="text-brand-cyan">IX</span>
+    </span>
   );
 }
 
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
-    <Link href={href} className={cn("flex items-center gap-2 rounded-lg font-semibold tracking-tight", className)}>
+    <Link href={href} aria-label="SENTRIX" className={cn("flex items-center gap-2 rounded-lg", className)}>
       <LogoMark />
-      <span className="text-lg">
-        SENTR<span className="text-brand-cyan">IX</span>
-      </span>
+      <Wordmark className="text-lg" />
     </Link>
   );
 }

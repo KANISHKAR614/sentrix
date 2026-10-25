@@ -18,7 +18,7 @@ export function PipelineEval({ m }: { m: Metrics }) {
   const { t } = useLang();
   const pe = m.pipeline_eval ?? {};
   return (
-    <SectionCard title={t("pe_title")} subtitle={t("pe_sub")} icon={ArrowRightLeft}>
+    <SectionCard title={t("pe_title")} subtitle={t("pe_sub")} icon={ArrowRightLeft} summary={t("m_sum_pipeline")}>
       <div className="space-y-6">
         {SETS.map((set) => {
           const stages = pe[set]?.stages ?? {};
@@ -106,6 +106,8 @@ const RULE_ROWS: { key: string; label: TKey; upTo?: boolean }[] = [
   { key: "brand_mismatch", label: "sr_mismatch" },
   { key: "sender_dlt", label: "sr_dlt" },
   { key: "sender_mobile_claim", label: "sr_mobile" },
+  { key: "shortener_word", label: "sr_shortener_word" },
+  { key: "whatsapp_claim", label: "sr_whatsapp" },
 ];
 
 /** The scoring rule, with the weights the API actually uses. */
@@ -115,7 +117,7 @@ export function ScoringRule({ m }: { m: Metrics }) {
   if (!w) return null;
   const sign = (n: number) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
   return (
-    <SectionCard title={t("sr_title")} icon={Calculator}>
+    <SectionCard title={t("sr_title")} icon={Calculator} summary={t("m_sum_rule")}>
       <p className="text-sm text-muted-foreground">{t("sr_text")}</p>
       <Table className="mt-3">
         <TableHeader>
@@ -133,6 +135,12 @@ export function ScoringRule({ m }: { m: Metrics }) {
               </TableCell>
             </TableRow>
           ))}
+          {"shortener_floor" in w && (
+            <TableRow>
+              <TableCell className="whitespace-normal">{t("sr_shortener_floor")}</TableCell>
+              <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums text-scam">≥ {w.shortener_floor}</TableCell>
+            </TableRow>
+          )}
         </TableBody>
       </Table>
     </SectionCard>

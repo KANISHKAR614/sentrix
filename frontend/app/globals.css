@@ -10,6 +10,9 @@
   --font-sans: var(--font-geist-sans), var(--font-indic), ui-sans-serif, system-ui, sans-serif;
   --color-brand: var(--brand);
   --color-brand-cyan: var(--brand-cyan);
+  --color-subtle: var(--subtle);
+  --color-surface: var(--surface);
+  --color-border-strong: var(--border-strong);
   --color-scam: var(--scam);
   --color-scam-soft: var(--scam-soft);
   --color-warn: var(--warn);
@@ -52,7 +55,7 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-2xl: 1rem;
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
@@ -63,91 +66,115 @@
      the active locale's font goes first (see html[lang] below). Each face only downloads when its script appears. */
   --font-indic-all: var(--font-tamil), var(--font-kannada), var(--font-devanagari), var(--font-malayalam), var(--font-telugu);
   --font-indic: var(--font-indic-all);
-  --radius: 0.75rem;
-  --background: #f6f8fc;
-  --foreground: #0d1b33;
+  /* design tokens (Phase 4). Light: white / slate. Status colours are the darker -600/-700 shades so text on white
+     passes WCAG AA; the cyan accent for text and buttons is cyan-700 (#0E7490, 5.4:1) and #0891B2 for decoration. */
+  --radius: 0.625rem; /* buttons, inputs: 10px; cards use --radius-2xl = 16px */
+  --background: #ffffff;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #0d1b33;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #0d1b33;
-  --primary: #1a3a6b;
+  --popover-foreground: #0f172a;
+  --primary: #0e7490;
   --primary-foreground: #ffffff;
-  --secondary: #e8eef8;
-  --secondary-foreground: #1a3a6b;
-  --muted: #eef2f8;
-  --muted-foreground: #55617a;
-  --accent: #e0f7fb;
-  --accent-foreground: #0b5f70;
-  --destructive: #d92d20;
-  --border: #dde3ee;
-  --input: #d3dbe8;
-  --ring: #06b6d4;
-  --brand: #1a3a6b;
-  --brand-cyan: #06b6d4;
-  --scam: #d92d20;
-  --scam-soft: #fdecea;
-  --warn: #b54708;
-  --warn-soft: #fef4e6;
-  --safe: #067647;
-  --safe-soft: #e7f6ee;
-  --chart-1: #2a78d6;
-  --chart-2: #eb6834;
-  --chart-3: #1baf7a;
-  --chart-4: #eda100;
-  --chart-5: #6250d6;
+  --secondary: #f8fafc;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --subtle: #64748b;
+  --accent: #ecfeff;
+  --accent-foreground: #0e7490;
+  --destructive: #e11d48;
+  --border: rgb(15 23 42 / 0.1);
+  --border-strong: rgb(15 23 42 / 0.2);
+  --input: rgb(15 23 42 / 0.16);
+  --ring: #0891b2;
+  --brand: #0e7490;
+  --brand-cyan: #0891b2;
+  --surface: #f8fafc;
+  --scam: #e11d48;
+  --scam-soft: #fff1f2;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --safe: #047857;
+  --safe-soft: #ecfdf5;
+  --chart-1: #0891b2;
+  --chart-2: #f97316;
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #8b5cf6;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0d1b33;
-  --sidebar-primary: #1a3a6b;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #0e7490;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef2f8;
-  --sidebar-accent-foreground: #1a3a6b;
-  --sidebar-border: #dde3ee;
-  --sidebar-ring: #06b6d4;
-  --shadow-soft: 0 1px 2px rgb(13 27 51 / 0.04), 0 8px 24px -8px rgb(13 27 51 / 0.10);
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: rgb(15 23 42 / 0.1);
+  --sidebar-ring: #0891b2;
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.12);
+  --glow: 0 0 0 1px rgb(8 145 178 / 0.25), 0 12px 40px -12px rgb(8 145 178 / 0.35);
 }
 
 .dark {
-  --background: #08111f;
-  --foreground: #e6edf7;
-  --card: #0f1b2e;
-  --card-foreground: #e6edf7;
-  --popover: #0f1b2e;
-  --popover-foreground: #e6edf7;
-  --primary: #5b8fd9;
-  --primary-foreground: #06101f;
-  --secondary: #172742;
-  --secondary-foreground: #d6e2f5;
-  --muted: #142238;
-  --muted-foreground: #93a2bb;
-  --accent: #0d3440;
+  /* dark cyber identity: deep navy, one cyan accent */
+  --background: #070b14;
+  --foreground: #e8eef7;
+  --card: #0c1322;
+  --card-foreground: #e8eef7;
+  --popover: #111a2e;
+  --popover-foreground: #e8eef7;
+  --primary: #22d3ee;
+  --primary-foreground: #04131a;
+  --secondary: #111a2e;
+  --secondary-foreground: #e8eef7;
+  --muted: #111a2e;
+  --muted-foreground: #94a3b8;
+  /* #64748B is only 4.1:1 on #070B14, so small "subtle" text uses this lighter slate (5.4:1) */
+  --subtle: #7c8ba1;
+  --accent: rgb(34 211 238 / 0.1);
   --accent-foreground: #67e8f9;
-  --destructive: #f97066;
-  --border: #1f2f4a;
-  --input: #263856;
+  --destructive: #f43f5e;
+  --border: rgb(148 163 184 / 0.12);
+  --border-strong: rgb(148 163 184 / 0.22);
+  --input: rgb(148 163 184 / 0.22);
   --ring: #22d3ee;
-  --brand: #5b8fd9;
+  --brand: #22d3ee;
   --brand-cyan: #22d3ee;
-  --scam: #f97066;
-  --scam-soft: #3a1414;
-  --warn: #fdb022;
-  --warn-soft: #3a2a0c;
-  --safe: #47cd89;
-  --safe-soft: #0c2e1f;
-  --chart-1: #3987e5;
-  --chart-2: #d95926;
-  --chart-3: #199e70;
-  --chart-4: #c98500;
-  --chart-5: #9085e9;
-  --sidebar: #0b1626;
-  --sidebar-foreground: #e6edf7;
-  --sidebar-primary: #5b8fd9;
-  --sidebar-primary-foreground: #06101f;
-  --sidebar-accent: #142238;
-  --sidebar-accent-foreground: #e6edf7;
-  --sidebar-border: #1f2f4a;
+  --surface: #0c1322;
+  --scam: #f43f5e;
+  --scam-soft: rgb(244 63 94 / 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgb(245 158 11 / 0.12);
+  --safe: #10b981;
+  --safe-soft: rgb(16 185 129 / 0.12);
+  --chart-1: #22d3ee;
+  --chart-2: #f97316;
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #a78bfa;
+  --sidebar: #0c1322;
+  --sidebar-foreground: #e8eef7;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #04131a;
+  --sidebar-accent: #111a2e;
+  --sidebar-accent-foreground: #e8eef7;
+  --sidebar-border: rgb(148 163 184 / 0.12);
   --sidebar-ring: #22d3ee;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.6);
+  --glow: 0 0 0 1px rgb(34 211 238 / 0.25), 0 16px 48px -16px rgb(34 211 238 / 0.35);
 }
+
+/* type scale (px/line-height): display 56/60, h1 40/48, h2 30/38, h3 20/28, body 16/26, small 14/22, caption 12/18 */
+@utility text-display { font-size: 3.5rem; line-height: 3.75rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility text-h1 { font-size: 2.5rem; line-height: 3rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility text-h2 { font-size: 1.875rem; line-height: 2.375rem; font-weight: 600; letter-spacing: -0.015em; }
+@utility text-h3 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+@utility text-body { font-size: 1rem; line-height: 1.625rem; }
+@utility text-small { font-size: 0.875rem; line-height: 1.375rem; }
+@utility text-caption { font-size: 0.75rem; line-height: 1.125rem; }
+@utility shadow-glow { box-shadow: var(--glow); }
+/* the one soft glow allowed behind the hero (no grid, no pattern) */
+@utility bg-hero-glow { background: radial-gradient(60rem 28rem at 50% -8rem, rgb(34 211 238 / 0.10), transparent 70%); }
 
 @layer base {
   * {
@@ -155,7 +182,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
   }
+  .tabular-nums, table { font-variant-numeric: tabular-nums; }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
   }
@@ -185,10 +214,8 @@ html[lang] { font-family: var(--font-sans); }
   outline-offset: 2px;
 }
 
-.bg-grid {
-  background-image: linear-gradient(to right, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 @media print {

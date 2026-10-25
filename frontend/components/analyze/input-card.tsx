@@ -70,6 +70,7 @@ export interface Seed {
 
 export function InputCard({
   kind = "message",
+  compact = false,
   active = true,
   onSubmit,
   pending,
@@ -78,6 +79,8 @@ export function InputCard({
   seed,
 }: {
   kind?: CheckKind;
+  /** home hero: a shorter text box so the whole analyser fits one screen */
+  compact?: boolean;
   /** only the visible card listens for Ctrl+V */
   active?: boolean;
   onSubmit: (text: string, mode: Mode, sender: string) => void;
@@ -248,11 +251,11 @@ export function InputCard({
             <textarea
               id={`${id}-input`}
               {...field}
-              rows={5}
+              rows={compact ? 3 : 5}
               placeholder={t(shop ? "input_ph_offer" : "input_ph_message")}
               aria-invalid={!!err}
               aria-describedby={err ? `${id}-err` : undefined}
-              className="mt-2 block min-h-32 w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm leading-relaxed shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-scam"
+              className={cn("mt-2 block w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm leading-relaxed", compact ? "min-h-24" : "min-h-32", " shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-scam")}
             />
           ) : (
             <input

@@ -71,6 +71,7 @@ export function StatTile({
 export function SectionCard({
   title,
   subtitle,
+  summary,
   icon: Icon,
   action,
   children,
@@ -79,6 +80,8 @@ export function SectionCard({
 }: {
   title: string;
   subtitle?: string;
+  /** one plain-language sentence: what this card means */
+  summary?: string;
   icon?: LucideIcon;
   action?: React.ReactNode;
   children: React.ReactNode;
@@ -101,7 +104,10 @@ export function SectionCard({
         </div>
         {action}
       </header>
-      <div className="p-5">{children}</div>
+      <div className="p-5">
+        {summary && <p className="mb-4 rounded-xl bg-muted/50 px-3 py-2 text-small">{summary}</p>}
+        {children}
+      </div>
     </section>
   );
 }
