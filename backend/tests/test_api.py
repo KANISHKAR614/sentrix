@@ -34,6 +34,13 @@ def test_health(client):
     assert "x-process-time" in r.headers
 
 
+def test_root_health_alias(client):
+    """/health is the deployment probe (Hugging Face Space); same body as /api/health."""
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == client.get("/api/health").json()
+
+
 def test_kyc_scam_scores_higher_than_lunch(client):
     scam = analyze(client, KYC_SCAM)
     ham = analyze(client, "see you at lunch tomorrow")

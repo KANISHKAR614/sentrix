@@ -95,9 +95,11 @@ app = FastAPI(
                503: {"model": ErrorResponse}},
 )
 app.state.limiter = limiter
-# Production: CORS_ORIGINS="https://your-app.vercel.app" (comma-separated) allows only those sites.
-# Without it (local development) localhost and the WSL IP on port 3000 are allowed.
-_cors_origins = [o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+# Production: ALLOWED_ORIGINS="https://your-app.vercel.app,https://www.example.com" (comma-separated) allows only
+# those sites (CORS_ORIGINS is still read as an older name). Without it (local development) localhost and the WSL IP
+# on port 3000 are allowed.
+_cors_origins = [o.strip().rstrip("/") for o in
+                 (os.environ.get("ALLOWED_ORIGINS") or os.environ.get("CORS_ORIGINS") or "").split(",") if o.strip()]
 _cors = ({"allow_origins": _cors_origins} if _cors_origins else
          {"allow_origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
           "allow_origin_regex": r"http://[^/]+:3000"})  # e.g. the WSL IP when opened from Windows
@@ -148,8 +150,10 @@ def _models() -> Models:
     return STATE["models"]
 
 
+@app.get("/health", response_model=HealthResponse, tags=["system"])
 @app.get("/api/health", response_model=HealthResponse, tags=["system"])
 def health():
+    """Liveness + readiness: models loaded, OCR language packs, translator state. `/health` is the deployment probe."""
     m = STATE["models"]
     tr = STATE["translator"]
     return HealthResponse(status="ok" if m else "degraded", models_loaded=m is not None,

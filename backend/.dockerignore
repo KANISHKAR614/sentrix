@@ -1,0 +1,25 @@
+# secrets: never baked into the image (pass them as Space secrets / --env-file at run time)
+.env
+.env.*
+**/.env
+*.pem
+*.key
+
+# local environments, caches, logs
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+*.log
+*.pid
+
+# not needed at run time: datasets (2 GB), training code, tests, model backups.
+# app/*.default.json already hold the same data as data/*.json, so data/ is left out entirely.
+data/
+ml/
+tests/
+models_backup/
+*.checkpoint.jsonl
+*.stale.jsonl
