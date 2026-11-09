@@ -1,4 +1,6 @@
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+// The backend address comes only from NEXT_PUBLIC_API_URL (inlined at build time: set it in Vercel, or in .env.local /
+// start.sh for local development). Without it every API call fails with the normal "cannot reach the API" error.
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
 
 export type Verdict = "scam" | "suspicious" | "safe";
 export type NodeType = "message" | "url" | "domain" | "evidence" | "assessment" | "report";
@@ -119,6 +121,10 @@ export class NetworkError extends Error {}
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
   let res: Response;
+  if (!API_URL) {
+    console.error("SENTRIX: NEXT_PUBLIC_API_URL is not set, so the API cannot be reached.");
+    throw new NetworkError("network");
+  }
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
